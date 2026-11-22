@@ -1,0 +1,266 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "batch_id",
+  "sessions_read",
+  "task_categories",
+  "repeated_tasks",
+  "rewritten_prompts",
+  "workflows",
+  "antipatterns",
+  "babysitting",
+  "model_notes",
+  "memorable_quotes"
+ ],
+ "properties": {
+  "batch_id": {
+   "type": "string"
+  },
+  "sessions_read": {
+   "type": "integer"
+  },
+  "task_categories": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "category",
+     "session_count",
+     "example"
+    ],
+    "properties": {
+     "category": {
+      "type": "string",
+      "description": "short kebab-case task category, e.g. bug-fix, feature-impl, multi-agent-orchestration, ci-babysit, refactor, research, infra-config, code-review, issue-triage"
+     },
+     "session_count": {
+      "type": "integer"
+     },
+     "example": {
+      "type": "string",
+      "description": "one-line example: project + what was asked"
+     }
+    }
+   }
+  },
+  "repeated_tasks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pattern",
+     "occurrences",
+     "projects",
+     "verbatim_examples"
+    ],
+    "properties": {
+     "pattern": {
+      "type": "string"
+     },
+     "occurrences": {
+      "type": "integer"
+     },
+     "projects": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "verbatim_examples": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 2
+     }
+    }
+   }
+  },
+  "rewritten_prompts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "family",
+     "why_manually_retyped",
+     "verbatim_examples",
+     "occurrences"
+    ],
+    "properties": {
+     "family": {
+      "type": "string",
+      "description": "name for this prompt family the human keeps retyping"
+     },
+     "why_manually_retyped": {
+      "type": "string"
+     },
+     "verbatim_examples": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 3
+     },
+     "occurrences": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "workflows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "trigger",
+     "steps",
+     "tooling",
+     "frequency_evidence",
+     "skill_candidate",
+     "rationale"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "trigger": {
+      "type": "string"
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "tooling": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "frequency_evidence": {
+      "type": "string"
+     },
+     "skill_candidate": {
+      "type": "boolean"
+     },
+     "rationale": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "antipatterns": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "behavior",
+     "evidence_quote",
+     "harm",
+     "seen_in"
+    ],
+    "properties": {
+     "behavior": {
+      "type": "string"
+     },
+     "evidence_quote": {
+      "type": "string",
+      "description": "verbatim quote (keep original language) + digest filename"
+     },
+     "harm": {
+      "type": "string"
+     },
+     "seen_in": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "digest filenames"
+     }
+    }
+   }
+  },
+  "babysitting": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "what_user_had_to_do",
+     "quote",
+     "count"
+    ],
+    "properties": {
+     "what_user_had_to_do": {
+      "type": "string"
+     },
+     "quote": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "model_notes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "observation",
+     "quote"
+    ],
+    "properties": {
+     "model": {
+      "type": "string"
+     },
+     "observation": {
+      "type": "string"
+     },
+     "quote": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "memorable_quotes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "quote",
+     "translation_en",
+     "context",
+     "digest_file"
+    ],
+    "properties": {
+     "quote": {
+      "type": "string",
+      "description": "verbatim, original language"
+     },
+     "translation_en": {
+      "type": "string"
+     },
+     "context": {
+      "type": "string"
+     },
+     "digest_file": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

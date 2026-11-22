@@ -1,0 +1,601 @@
+#!/usr/bin/env python3
+"""Distill Claude Code + pi session JSONL into compact per-session digests.
+
+Usage: python3 distill.py --sessions-dir <source>:<dir> [...] [--out-dir <dir>]
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import stat as stat_mod
+import sys
+from pathlib import Path
+from typing import Any, Iterator
+
+USAGE = """Usage: python3 distill.py --sessions-dir <source>:<dir> [--sessions-dir <source>:<dir> ...] [--out-dir <dir>]
+
+  --sessions-dir  Repeatable, at least one required. <source> is "claude" or "pi" (which JSONL
+                  format to parse); <dir> is a corpus root containing one subdirectory per
+                  project, with .jsonl session transcripts inside.
+                  Example (machine-specific paths from the original setup):
+                    --sessions-dir claude:/root/claude-sessions --sessions-dir pi:/root/pi-sessions
+  --out-dir       Output directory for digests/, prompts.jsonl, stats.json (default: ./distilled)"""
+
+MAX_PROMPT = 2200  # chars kept per user prompt in digest
+
+session_roots: list[dict[str, str]] = []
+OUT = "./distilled"
+malformed_lines = 0
+
+# Exact ECMAScript WhiteSpace + LineTerminator for String.prototype.trim / /\s/
+_JS_WS_CHARS = (
+    "\t\n\v\f\r "
+    "\u00a0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+    "\u2028\u2029\u202f\u205f\u3000\ufeff"
+)
+
+
+def js_trim(s: str) -> str:
+    """JS String.prototype.trim() using the ECMAScript whitespace set."""
+    return s.strip(_JS_WS_CHARS)
+
+
+def parse_json_strict(s: str) -> Any:
+    """JSON.parse-compatible: reject NaN/Infinity (Python json accepts them by default)."""
+
+    def _reject(c: str) -> None:
+        raise ValueError(f"non-finite JSON constant: {c}")
+
+    return json.loads(s, parse_constant=_reject)
+
+
+def js_len(s: str) -> int:
+    """JavaScript string length: UTF-16 code units (allows lone surrogates)."""
+    return len(s.encode("utf-16-le", errors="surrogatepass")) // 2
+
+
+def js_slice(s: str, start: int, end: int | None = None) -> str:
+    """Slice by UTF-16 code units (JS string indices); may yield a lone surrogate."""
+    u16 = s.encode("utf-16-le", errors="surrogatepass")
+    end_b = len(u16) if end is None else max(0, end) * 2
+    start_b = max(0, start) * 2
+    return u16[start_b:end_b].decode("utf-16-le", errors="surrogatepass")
+
+
+_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
+
+
+def _sanitize_json_floats(obj: Any) -> Any:
+    if isinstance(obj, float):
+        if math.isinf(obj) or math.isnan(obj):
+            return None
+        return obj
+    if isinstance(obj, dict):
+        return {k: _sanitize_json_floats(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_json_floats(v) for v in obj]
+    return obj
+
+
+def dump_json_js(obj: Any, *, indent: int | None = None, compact: bool = False) -> str:
+    """json.dumps with ensure_ascii=False; non-finite → null; re-escape surrogates."""
+    obj = _sanitize_json_floats(obj)
+    if compact:
+        s = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    elif indent is not None:
+        s = json.dumps(obj, ensure_ascii=False, indent=indent, allow_nan=False)
+    else:
+        s = json.dumps(obj, ensure_ascii=False, allow_nan=False)
+    return _SURROGATE_RE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", s)
+
+
+def parse_args(argv: list[str]) -> None:
+    global OUT
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--sessions-dir":
+            i += 1
+            v = argv[i] if i < len(argv) else ""
+            m = re.match(r"^(claude|pi):(.+)$", v)
+            if not m:
+                print(
+                    f'Bad --sessions-dir value: "{v}" (expected claude:<dir> or pi:<dir>)\n\n{USAGE}',
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+            session_roots.append({"source": m.group(1), "root": m.group(2)})
+        elif a == "--out-dir":
+            i += 1
+            OUT = argv[i] if i < len(argv) else OUT
+        elif a in ("--help", "-h"):
+            print(USAGE)
+            sys.exit(0)
+        else:
+            print(f"Unknown argument: {a}\n\n{USAGE}", file=sys.stderr)
+            sys.exit(1)
+        i += 1
+    if not session_roots:
+        print(f"At least one --sessions-dir is required.\n\n{USAGE}", file=sys.stderr)
+        sys.exit(1)
+
+
+def truncate(s: str, max_len: int = MAX_PROMPT) -> str:
+    n = js_len(s)
+    if n <= max_len:
+        return s
+    # prefix max-400, suffix last 300, middle marker uses n - (max-100)
+    return (
+        js_slice(s, 0, max_len - 400)
+        + f"\n…[+{n - (max_len - 100)} chars]…\n"
+        + js_slice(s, n - 300, n)
+    )
+
+
+def clean_user_text(raw: str) -> dict[str, Any] | None:
+    t = raw
+    t = js_trim(re.sub(r"<system-reminder>[\s\S]*?</system-reminder>", "", t))
+    if not t:
+        return None
+    if t.startswith(
+        "Caveat: The messages below were generated by the user while running local commands"
+    ):
+        t = js_trim(re.sub(r"^Caveat:[^\n]*\n?", "", t))
+    cmd = re.search(r"<command-name>([^<]*)</command-name>", t)
+    if cmd:
+        args_m = re.search(r"<command-args>([\s\S]*?)</command-args>", t)
+        stdout = re.search(r"<local-command-stdout>", t)
+        args_text = js_trim(args_m.group(1)) if args_m else ""
+        if stdout and not args_text:
+            return None
+        name = js_trim(cmd.group(1))
+        return {
+            "kind": "command",
+            "command": name,
+            "text": js_trim(f"{name} {args_text}"),
+        }
+    if "<local-command-stdout>" in t:
+        return None
+    if t.startswith("[Request interrupted by user"):
+        rest = js_trim(re.sub(r"^\[Request interrupted by user[^\]]*\]", "", t))
+        return {"kind": "interrupt", "text": rest}
+    if t.startswith("This session is being continued from a previous conversation"):
+        return None
+    return {"kind": "prompt", "text": t}
+
+
+def push_prompt(
+    d: dict[str, Any],
+    p: dict[str, Any],
+    ts: str | None = None,
+    sidechain: bool = False,
+) -> None:
+    prev = d["user_prompts"][-1] if d["user_prompts"] else None
+    trunc = truncate(p["text"])
+    if prev and prev["text"] == trunc and prev["kind"] == p["kind"]:
+        prev["repeat"] = (prev.get("repeat") or 1) + 1
+        return
+    entry: dict[str, Any] = {
+        "ts": ts,
+        "kind": p["kind"],
+        "command": p.get("command"),
+        "text": trunc,
+        "full_len": js_len(p["text"]),
+    }
+    if sidechain:
+        entry["sidechain"] = True
+    # Omit optional keys that would be undefined in TS
+    if entry.get("ts") is None:
+        del entry["ts"]
+    if entry.get("command") is None:
+        del entry["command"]
+    d["user_prompts"].append(entry)
+
+
+def new_digest(
+    source: str,
+    project: str,
+    proj_dir: str,
+    file: str,
+    session_id: str,
+    bytes_: int,
+) -> dict[str, Any]:
+    return {
+        "source": source,
+        "project": project,
+        "proj_dir": proj_dir,
+        "file": file,
+        "session_id": session_id,
+        "models": [],
+        "summaries": [],
+        "continued_from_previous": False,
+        "compactions": 0,
+        "n_user_prompts": 0,
+        "n_assistant_turns": 0,
+        "n_interrupts": 0,
+        "n_tool_errors": 0,
+        "n_sidechain_msgs": 0,
+        "commands_used": {},
+        "tool_counts": {},
+        "subagent_tasks": [],
+        "user_prompts": [],
+        "bytes": bytes_,
+    }
+
+
+def add_model(d: dict[str, Any], m: str | None) -> None:
+    if m and m not in d["models"]:
+        d["models"].append(m)
+
+
+def inc(rec: dict[str, int], key: str) -> None:
+    rec[key] = rec.get(key, 0) + 1
+
+
+def process_claude(file: str, project: str, proj_dir: str) -> dict[str, Any] | None:
+    global malformed_lines
+    bytes_ = os.stat(file).st_size
+    d = new_digest("claude", project, proj_dir, file, Path(file).stem, bytes_)
+    text = Path(file).read_text(encoding="utf-8", errors="replace")
+    last_assistant_text: str | None = None
+    for line in text.split("\n"):
+        if not js_trim(line):
+            continue
+        try:
+            o = parse_json_strict(line)
+        except (json.JSONDecodeError, ValueError):
+            malformed_lines += 1
+            continue
+        # JS: null.timestamp throws (file error); other non-objects just lack properties
+        if o is None:
+            raise TypeError("Cannot read properties of null")
+        if not isinstance(o, dict):
+            continue
+        ts = o.get("timestamp")
+        if ts:
+            if not d.get("first_ts"):
+                d["first_ts"] = ts
+            d["last_ts"] = ts
+        if o.get("type") == "summary" and o.get("summary"):
+            if o["summary"] not in d["summaries"]:
+                d["summaries"].append(o["summary"])
+            continue
+        if o.get("isCompactSummary"):
+            d["compactions"] += 1
+        if o.get("type") == "user":
+            if o.get("isMeta"):
+                continue
+            msg = o.get("message")
+            if not isinstance(msg, dict):
+                msg = {}
+            c = msg.get("content")
+            texts: list[str] = []
+            if isinstance(c, str):
+                texts = [c]
+            elif isinstance(c, list):
+                for item in c:
+                    if not isinstance(item, dict):
+                        continue
+                    if item.get("type") == "text" and item.get("text"):
+                        texts.append(item["text"])
+                    elif item.get("type") == "tool_result" and item.get("is_error"):
+                        d["n_tool_errors"] += 1
+            for t in texts:
+                if t.startswith(
+                    "This session is being continued from a previous conversation"
+                ):
+                    d["continued_from_previous"] = True
+                    continue
+                p = clean_user_text(t)
+                if not p:
+                    continue
+                if o.get("isSidechain"):
+                    d["n_sidechain_msgs"] += 1
+                    continue
+                if p["kind"] == "interrupt":
+                    d["n_interrupts"] += 1
+                if p["kind"] == "command" and p.get("command"):
+                    inc(d["commands_used"], p["command"])
+                if p.get("text"):
+                    push_prompt(d, p, ts)
+                    d["n_user_prompts"] += 1
+                elif p["kind"] == "interrupt":
+                    push_prompt(d, {**p, "text": "[interrupt, no follow-up text]"}, ts)
+        elif o.get("type") == "assistant":
+            if o.get("isSidechain"):
+                continue
+            d["n_assistant_turns"] += 1
+            msg = o.get("message")
+            if not isinstance(msg, dict):
+                msg = {}
+            add_model(d, msg.get("model"))
+            c = msg.get("content")
+            if isinstance(c, list):
+                for item in c:
+                    if not isinstance(item, dict):
+                        continue
+                    if item.get("type") == "tool_use":
+                        name = item.get("name") or "?"
+                        inc(d["tool_counts"], name)
+                        inp = item.get("input")
+                        if name == "Task" and js_truthy(inp):
+                            if len(d["subagent_tasks"]) < 40:
+                                if isinstance(inp, dict):
+                                    task: dict[str, Any] = {}
+                                    if "subagent_type" in inp:
+                                        task["type"] = inp["subagent_type"]
+                                    if "description" in inp:
+                                        task["desc"] = inp["description"]
+                                    d["subagent_tasks"].append(task)
+                                else:
+                                    d["subagent_tasks"].append({})
+                        if name == "Skill" and isinstance(inp, dict) and inp.get("skill"):
+                            inc(d["commands_used"], f"skill:{inp['skill']}")
+                    elif item.get("type") == "text" and js_trim(item.get("text") or ""):
+                        last_assistant_text = item["text"]
+    if last_assistant_text:
+        d["final_assistant_text"] = truncate(last_assistant_text, 500)
+    if d["n_user_prompts"] == 0 and d["n_assistant_turns"] == 0:
+        return None
+    return d
+
+
+def process_pi(file: str, project: str, proj_dir: str) -> dict[str, Any] | None:
+    global malformed_lines
+    bytes_ = os.stat(file).st_size
+    d = new_digest("pi", project, proj_dir, file, Path(file).stem, bytes_)
+    text = Path(file).read_text(encoding="utf-8", errors="replace")
+    last_assistant_text: str | None = None
+    for line in text.split("\n"):
+        if not js_trim(line):
+            continue
+        try:
+            o = parse_json_strict(line)
+        except (json.JSONDecodeError, ValueError):
+            malformed_lines += 1
+            continue
+        if o is None:
+            raise TypeError("Cannot read properties of null")
+        if not isinstance(o, dict):
+            continue
+        ts = o.get("timestamp")
+        if ts:
+            if not d.get("first_ts"):
+                d["first_ts"] = ts
+            d["last_ts"] = ts
+        if o.get("type") == "session":
+            continue
+        if o.get("type") == "model_change":
+            add_model(d, f"{o.get('provider')}/{o.get('modelId')}")
+            continue
+        if o.get("type") in ("compact", "compaction"):
+            d["compactions"] += 1
+            continue
+        if o.get("type") != "message":
+            continue
+        msg = o.get("message")
+        if not isinstance(msg, dict):
+            msg = {}
+        role = msg.get("role")
+        c = msg.get("content")
+        if role == "user":
+            if not isinstance(c, list):
+                continue
+            for item in c:
+                if not isinstance(item, dict):
+                    continue
+                if item.get("type") == "text" and item.get("text"):
+                    p = clean_user_text(item["text"])
+                    if not p or not p.get("text"):
+                        continue
+                    if p["kind"] == "interrupt":
+                        d["n_interrupts"] += 1
+                    if p["kind"] == "command" and p.get("command"):
+                        inc(d["commands_used"], p["command"])
+                    push_prompt(d, p, ts)
+                    d["n_user_prompts"] += 1
+        elif role == "assistant":
+            d["n_assistant_turns"] += 1
+            if isinstance(c, list):
+                for item in c:
+                    if not isinstance(item, dict):
+                        continue
+                    if item.get("type") == "toolCall":
+                        inc(d["tool_counts"], item.get("name") or "?")
+                    elif item.get("type") == "text" and js_trim(item.get("text") or ""):
+                        last_assistant_text = item["text"]
+        elif role == "toolResult":
+            if msg.get("isError"):
+                d["n_tool_errors"] += 1
+    if last_assistant_text:
+        d["final_assistant_text"] = truncate(last_assistant_text, 500)
+    if d["n_user_prompts"] == 0 and d["n_assistant_turns"] == 0:
+        return None
+    return d
+
+
+def walk_jsonl(root: str) -> Iterator[dict[str, str]]:
+    """Yield session files under root. listdir/stat failures at any level propagate."""
+    projs = os.listdir(root)
+    for proj in projs:
+        p_path = os.path.join(root, proj)
+        st = os.stat(p_path)
+        if not stat_mod.S_ISDIR(st.st_mode):
+            continue
+        stack = [p_path]
+        while stack:
+            dir_ = stack.pop()
+            entries = os.listdir(dir_)
+            for e in entries:
+                f = os.path.join(dir_, e)
+                st_f = os.stat(f)
+                if stat_mod.S_ISDIR(st_f.st_mode):
+                    stack.append(f)
+                elif e.endswith(".jsonl"):
+                    # proj_dir = dir.slice(root.length + proj.length + 2) || "."
+                    offset = len(root) + len(proj) + 2
+                    rel = dir_[offset:] if len(dir_) > offset else ""
+                    yield {
+                        "file": f,
+                        "project": proj,
+                        "projDir": rel or ".",
+                    }
+
+
+def js_truthy(v: Any) -> bool:
+    """JavaScript ToBoolean: only null/undefined/false/0/NaN/'' are falsy."""
+    if v is None or v is False:
+        return False
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        if v == 0 or (isinstance(v, float) and math.isnan(v)):
+            return False
+        return True
+    if v == "":
+        return False
+    return True
+
+
+def dump_digest(d: dict[str, Any]) -> str:
+    # Preserve explicit JSON null on task fields; omit only missing keys (already absent).
+    return dump_json_js(d, indent=1)
+
+
+def main() -> None:
+    global malformed_lines
+    parse_args(sys.argv[1:])
+    os.makedirs(os.path.join(OUT, "digests"), exist_ok=True)
+
+    digests: list[dict[str, Any]] = []
+    n_files = 0
+    n_skipped = 0
+    err_files = 0
+
+    for root_info in session_roots:
+        root = root_info["root"]
+        source = root_info["source"]
+        try:
+            for item in walk_jsonl(root):
+                n_files += 1
+                file = item["file"]
+                try:
+                    if source == "claude":
+                        d = process_claude(file, item["project"], item["projDir"])
+                    else:
+                        d = process_pi(file, item["project"], item["projDir"])
+                    if d:
+                        digests.append(d)
+                    else:
+                        n_skipped += 1
+                except Exception as e:
+                    err_files += 1
+                    print(f"ERR {file}: {e}", file=sys.stderr)
+                if n_files % 500 == 0:
+                    print(f"…{n_files} files", file=sys.stderr)
+        except OSError as e:
+            print(f"ERR sessions-dir {root}: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    prompt_lines: list[str] = []
+    digests.sort(key=lambda digest: (digest["source"], digest["file"]))
+    for number, d in enumerate(digests, start=1):
+        name = f"{d['source']}__{number:06d}.json"
+        path = os.path.join(OUT, "digests", name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(dump_digest(d))
+        for p in d["user_prompts"]:
+            if p["kind"] in ("prompt", "interrupt"):
+                line_obj: dict[str, Any] = {
+                    "source": d["source"],
+                    "project": d["project"],
+                    "ts": p.get("ts"),
+                    "session": d["session_id"],
+                    "kind": p["kind"],
+                    "repeat": p.get("repeat") or 1,
+                    "text": p["text"],
+                }
+                # TS always includes ts even if undefined → null in JSON.stringify
+                # Actually JSON.stringify({ts: undefined}) OMITs the key.
+                if "ts" not in p:
+                    del line_obj["ts"]
+                prompt_lines.append(dump_json_js(line_obj, compact=True))
+
+    prompts_path = os.path.join(OUT, "prompts.jsonl")
+    with open(prompts_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(prompt_lines))
+
+    stats: dict[str, Any] = {
+        "files_seen": n_files,
+        "digests": len(digests),
+        "skipped_empty": n_skipped,
+        "parse_errors": malformed_lines + err_files,
+        "malformed_lines": malformed_lines,
+        "file_errors": err_files,
+        "by_source": {},
+        "by_project": {},
+        "by_month": {},
+        "commands": {},
+        "tools": {},
+        "models": {},
+        "total_user_prompts": 0,
+        "total_interrupts": 0,
+        "total_tool_errors": 0,
+        "continued_sessions": 0,
+        "compactions": 0,
+        "subagent_types": {},
+    }
+    for d in digests:
+        inc(stats["by_source"], d["source"])
+        pk = f"{d['source']}/{d['project']}"
+        if pk not in stats["by_project"]:
+            stats["by_project"][pk] = {
+                "sessions": 0,
+                "prompts": 0,
+            }
+        bp = stats["by_project"][pk]
+        bp["sessions"] += 1
+        bp["prompts"] += d["n_user_prompts"]
+        if d.get("first_ts"):
+            if "first" not in bp or d["first_ts"] < bp["first"]:
+                bp["first"] = d["first_ts"]
+            inc(stats["by_month"], d["first_ts"][:7])
+        if d.get("last_ts"):
+            if "last" not in bp or d["last_ts"] > bp["last"]:
+                bp["last"] = d["last_ts"]
+        for k, v in d["commands_used"].items():
+            stats["commands"][k] = stats["commands"].get(k, 0) + v
+        for k, v in d["tool_counts"].items():
+            stats["tools"][k] = stats["tools"].get(k, 0) + v
+        for m in d["models"]:
+            inc(stats["models"], m)
+        for t in d["subagent_tasks"]:
+            if t.get("type"):
+                inc(stats["subagent_types"], t["type"])
+        stats["total_user_prompts"] += d["n_user_prompts"]
+        stats["total_interrupts"] += d["n_interrupts"]
+        stats["total_tool_errors"] += d["n_tool_errors"]
+        if d["continued_from_previous"]:
+            stats["continued_sessions"] += 1
+        stats["compactions"] += d["compactions"]
+
+    with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8") as f:
+        f.write(dump_json_js(stats, indent=2))
+
+    print(
+        dump_json_js(
+            {
+                "files": n_files,
+                "digests": len(digests),
+                "skipped": n_skipped,
+                "errors": malformed_lines + err_files,
+                "prompts": len(prompt_lines),
+            },
+            compact=True,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
