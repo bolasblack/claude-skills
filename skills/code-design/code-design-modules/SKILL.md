@@ -1,9 +1,9 @@
 ---
-name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+name: code-design-modules
+description: "Deep-module design principles: module, interface, depth, seam, adapter, leverage, locality. Apply when designing or changing a module's interface, deciding where a seam goes, making code testable through its interface, or reviewing a change for shallow modules."
 ---
 
-# Codebase Design
+# Code Design: Modules
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
 
@@ -112,3 +112,5 @@ Good interfaces make testing natural:
 
 - **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
 - **Exploring alternative interfaces**, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+
+<!-- Modified from mattpocock/skills skills/engineering/codebase-design/SKILL.md at 3e16bfae7f8810fc16e49adce5e7fe0773c79762 (MIT, Copyright (c) 2026 Matt Pocock); changes listed in README.md. -->

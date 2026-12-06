@@ -56,7 +56,6 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 | 🌐 [frontend-design](./skills/frontend-design/) | Create distinctive, production-grade frontend interfaces with high design quality |
 | 🌐 [caveman](./skills/caveman/) | Terse caveman voice: answer first, drop ceremony, keep every technical fact. Stays on until "stop caveman" |
 | 🌐 [grill-me](./skills/grill-me/) | Stress-test plans and designs one question at a time, resolving decision dependencies and confirming shared understanding |
-| 🌐 [codebase-design](./skills/codebase-design/) | Shared vocabulary for designing deep modules: module, interface, depth, seam, adapter, leverage, locality, with guides to deepening shallow modules and designing an interface twice |
 | 🌐 [teach-me](./skills/teach-me/) | Learn an unfamiliar topic through a beginner-friendly HTML explainer with large visuals and concise captions |
 | 🌐 [show-me](./skills/show-me/) | See the current structure, flow, or change through concise diagrams, code sketches, and focused HTML artifacts |
 | 🌐 [create-verification-skill](./skills/create-verification-skill/) | Generate a project-local `verify-<app>` skill that launches, drives, and proves the real app the way a user does, with a seeded feature map. Companion to `maintain-verification-skill` |
@@ -72,6 +71,18 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 | [mcp-fetch](./skills/mcp-fetch/) | Web content fetching and conversion to markdown for efficient LLM consumption |
 | [mcp-grep](./skills/mcp-grep/) | Search GitHub repositories for real-world code examples using grep.app |
 | [playwright](./skills/playwright/) | Complete browser automation with Playwright. Auto-detects dev servers, writes test scripts, takes screenshots, validates web functionality |
+
+### code-design
+
+| Skill | Description |
+|-------|-------------|
+| 🌐 [code-design-modules](./skills/code-design/code-design-modules/) | Principle: deep-module design vocabulary (module, interface, depth, seam, adapter, leverage, locality) applied while writing or reviewing code, with guides to deepening shallow modules and designing an interface twice |
+
+### code-sweep
+
+| Skill | Description |
+|-------|-------------|
+| 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `code-design-modules`, `grill-me` and `agent-centric` |
 
 ## Agents
 

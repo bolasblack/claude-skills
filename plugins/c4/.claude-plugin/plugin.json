@@ -17,5 +17,10 @@
   "agents": [
     "./agents/prompt-injection-auditor/AGENT.md",
     "./agents/security-auditor/AGENT.md"
+  ],
+  "skills": [
+    "./skills/",
+    "./skills/code-design/",
+    "./skills/code-sweep/"
   ]
 }

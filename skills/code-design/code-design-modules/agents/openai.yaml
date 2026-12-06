@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Design: Modules"
+  short_description: "Vocabulary for deep-module design"
+# Modified from mattpocock/skills skills/engineering/codebase-design/agents/openai.yaml at 3e16bfae7f8810fc16e49adce5e7fe0773c79762 (MIT, Copyright (c) 2026 Matt Pocock); changes listed in README.md.

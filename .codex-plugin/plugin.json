@@ -16,6 +16,8 @@
   ],
   "skills": [
     "./skills/",
-    "./.codex-plugin/skills/"
+    "./.codex-plugin/skills/",
+    "./skills/code-design/",
+    "./skills/code-sweep/"
   ]
 }
