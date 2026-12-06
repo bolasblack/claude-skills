@@ -1,6 +1,6 @@
 # code-sweep-comments
 
-Strip comments from a diff or a set of files, then fix what they were covering for. A fresh subagent applies `code-design-comments` at its hardest: it deletes every comment the keep rules do not protect and flags with `MUST KILL` the code that needs a rename, extraction, type or redesign to make itself obvious. The main agent checks that report, reverts a bad one without touching your own edits, fixes the accepted findings at their root cause within scope, and offers a type, runtime check, test or lint for each constraint a comment claimed, encoding it once you approve.
+Strip comments from a diff or a set of files, then fix what they were covering for. A fresh subagent applies `code-design-comments` at its hardest: it deletes every comment the keep rules do not protect and flags with `MUST KILL` the code that needs a rename, extraction, type or redesign to make itself obvious. The main agent checks that report, reverts a bad one without touching your own edits, fixes the accepted findings at their root cause within scope, and offers a type, runtime check, test or lint for each constraint a comment claimed, encoding it once you approve. A comment that guards an operational, runtime, security, risk or policy constraint stays until you approve its encoding, and the report lists it as unenforced.
 
 The default scope is the current branch's changes against the repository's default branch, including uncommitted and untracked files. Before the subagent edits anything, the sweep records a checkpoint of the working tree without touching the index, so a revert undoes only the subagent's edits.
 
@@ -26,6 +26,7 @@ Local changes, which make this a modified version of the upstream files. Items m
 12. The rule from upstream's `poteto-mode` skill about each subagent's reasoning level is dropped.
 13. Each step ends with a completion criterion, and the commands run from the repository root.
 14. *Beyond upstream:* the report also names the base branch and the checkpoint, so the user can see or undo the whole sweep.
-15. `disable-model-invocation: true` is removed, so another skill can invoke this one by name, and the description is rewritten for the model that now reads it. The harness pointer line and `license: MIT` are added.
+15. *Beyond upstream:* the brief tells the subagent to keep every guardrail comment, `code-design-comments`' keep rule for an operational, runtime, security, risk or policy constraint no code enforces, and to list each as unenforced. Step 6 offers an encoding for each one too: once approved and seen failing on a real violation, the check replaces the comment; otherwise the comment stays and the constraint is reported open. Upstream deleted every constraint comment and reported it open, so an unattended run removed security guards and added nothing in their place.
+16. `disable-model-invocation: true` is removed, so another skill can invoke this one by name, and the description is rewritten for the model that now reads it. The harness pointer line and `license: MIT` are added.
 
 The upstream MIT license and copyright notice are included in [LICENSE](LICENSE).
