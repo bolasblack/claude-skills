@@ -1,6 +1,6 @@
 # c4 in Grok
 
-c4 skills use Claude Code names. In Grok, read this file once per session, then map each Claude Code name in a skill with the tables below. `<plugin>` means the folder that holds `skills/` and `docs/`: the skill's absolute path is in the Available Skills list, and `<plugin>` is two folders above that `SKILL.md`. If a name has no row, drop it and say so. Never pass a field the tool schema rejects.
+c4 skills use Claude Code names. In Grok, read this file once per session, then map each Claude Code name in a skill with the tables below. `<plugin>` means the folder that holds `skills/` and `docs/`: the skill's absolute path is in the Available Skills list, and `<plugin>` is the folder that holds the `skills` folder in that path. If a name has no row, drop it and say so. Never pass a field the tool schema rejects.
 
 Grok gives a session either snake_case tools or Cursor-style tools. The tables name the snake_case tool first and the Cursor-style one in brackets; use the one your tool list has.
 

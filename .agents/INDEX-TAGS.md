@@ -13,3 +13,4 @@ decisions/AGD-007_agd-system-purpose.md: #skills/agent-centric
 decisions/AGD-008_repository-and-imported-licenses.md: #global
 decisions/AGD-009_mit-repository-license.md: #global
 decisions/AGD-010_claude-plugins-directory.md: #global
+decisions/AGD-011_skill-group-folders.md: #global

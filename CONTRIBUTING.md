@@ -9,9 +9,12 @@ This repository installs to Claude Code, Codex, OpenCode, and pi.
 ```
 claude-extensions/
 ├── skills/
-│   └── <skill-name>/
-│       ├── SKILL.md          # Required
-│       └── ...
+│   ├── <skill-name>/
+│   │   ├── SKILL.md          # Required
+│   │   └── ...
+│   └── <group>/              # Group folder: no SKILL.md of its own
+│       └── <skill-name>/
+│           └── SKILL.md
 ├── commands/
 │   └── <command-name>/
 │       ├── COMMAND.md        # Required
@@ -20,11 +23,24 @@ claude-extensions/
 │   └── <agent-name>/
 │       ├── AGENT.md          # Required
 │       └── ...
+├── .githooks/
+│   └── pre-commit            # Keeps the manifests' skill group entries in sync
 ├── scripts/
-│   └── install.sh            # Installation script
+│   ├── install.sh            # Installation script
+│   └── sync-skill-groups.py  # Writes group folders into the c4 manifests
 └── private/                  # (gitignored) author-private extensions;
                               # own git repo, same layout — see CLAUDE.md
 ```
+
+## Setup
+
+Enable the versioned git hooks once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook runs `scripts/sync-skill-groups.py`, which writes each group folder into the `skills` list of the three c4 manifests. When a manifest then differs from what is staged, the commit stops and names the manifest. The hook never stages anything: review the change with `git diff`, stage it, and commit again.
 
 ---
 
@@ -137,6 +153,17 @@ Observe:
    ---
    ```
 3. Add implementation files as needed
+
+#### Skill groups
+
+Related skills can share a group folder, `skills/<group>/<skill-name>/`. Every install is flat, so the skill's name must stay unique across the repository: give it the group name as its prefix (`<group>-<topic>`, or the bare group name).
+
+To add a group:
+
+1. Create `skills/<group>/` with no `SKILL.md` of its own, and put each skill in `skills/<group>/<skill-name>/`.
+2. Write the harness pointer line, when the skill needs one, with `../../../docs/harness/` paths: the skill sits one level deeper than a flat one.
+3. Run `python3 scripts/sync-skill-groups.py`, or commit and let the hook run it, then stage the manifest changes.
+4. In `README.md`, add a `### <group>` section under Skills with its own table, one row per skill in the group.
 
 ### Commands
 

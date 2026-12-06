@@ -1,8 +1,9 @@
 ---
-title: "Claude Code plugins live in plugins/, and hook skills ship as their own plugin"
-description: "The Claude marketplace lists plugins/c4 (symlinks to skills/, agents/, commands/) and plugins/mise-env; Codex and Grok keep the c4 plugin rooted at the repository."
+title: Claude Code plugins live in plugins/, and hook skills ship as their own plugin
+description: The Claude marketplace lists plugins/c4 (symlinks to skills/, agents/, commands/) and plugins/mise-env; Codex and Grok keep the c4 plugin rooted at the repository.
 tags: global
 updates: AGD-009
+updated_by: AGD-011
 ---
 
 ## Context
