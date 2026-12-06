@@ -2,6 +2,13 @@
 
 Changes are recorded by date, newest first. Entries dated 2026-07-29 were moved from `SKILL.md` and are kept as written.
 
+## 2026-12-05
+
+### Point Codex and Grok at the c4 harness adapters
+
+- **Changed:** A line under the title tells an agent in Codex or Grok to read the c4 plugin's adapter for that host, `docs/harness/codex.md` or `docs/harness/grok.md`, once per session before following the skill. The adapter maps the Claude Code names c4 skills use to that host's tools, paths and invocation forms. When the file is missing because the skill was installed on its own, the agent follows the skill as written.
+- **Why:** The skill is written in Claude Code names: its examples use `.claude/skills/` paths and `CLAUDE.md`, which Codex reads only as `.agents/skills/` and `AGENTS.md`. Without a map, an agent in Codex or Grok has to guess the equivalent.
+
 ## 2026-11-19
 
 ### Link the companion skill by repository URL

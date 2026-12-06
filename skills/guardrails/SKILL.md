@@ -6,6 +6,8 @@ compatibility: "Requires Bun (https://bun.sh) to run scripts/guardrails.ts. revi
 
 # Guardrails
 
+In Codex or Grok, read the adapter for your host once per session before you follow this skill: `../../docs/harness/codex.md` or `../../docs/harness/grok.md`, relative to this file. If it is missing, follow the skill as written.
+
 A repository accumulates hard rules that an agent must know before writing code. When those rules live in grouped topic documents, routing an agent to a group loads every rule's text, examples, and rationale at once, and burns a large share of the context window before any task code is read.
 
 This framework keeps the default hot-path cost to one compact router file plus the one-line summaries of the IDs a task actually selected. Rule bodies, examples, and rationale stay on disk and are rendered on demand.

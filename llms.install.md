@@ -3,9 +3,22 @@
 You are helping a user install extensions from the claude-skills collection.
 Follow this workflow step by step.
 
+## Step 0: Choose the install method
+
+Ask the user to pick one, unless their message already names it:
+
+> Install with:
+> 1. **The `c4` plugin**: every public skill, agent and command at once, with the skills' hooks, for Claude Code, Codex or Grok. Updates through the CLI.
+> 2. **The install script**: pick individual extensions, or install pi extensions, for OpenCode or pi, or into one project.
+
+Codex has no plugin agents, so in Codex the plugin brings each agent as a skill of the same name that runs the agent in a subagent. Pi extensions always go through the install script. Use one method per machine: a skill or agent installed both ways appears twice, and a skill's hooks run twice.
+
+- **Plugin** → follow [Plugin install](#plugin-install) instead of Steps 1–4.
+- **Install script** → continue with Step 1.
+
 ## Step 1: Gather context, present options, and confirm install target
 
-Do these three things together, before asking the user anything:
+Do these three things together, before asking the user anything else:
 
 1. **Check for existing repository clone**: `test -d ~/.c4-skills/.git`
 2. **Analyze the current working directory**: Is this a project directory (has `package.json`, `Cargo.toml`, `go.mod`, `.git`, `pyproject.toml`, `Makefile`, etc.)? If so, scan briefly: languages, frameworks, existing tooling, test setup, CI config. Note the project root path.
@@ -124,3 +137,42 @@ Tell the user:
 - What was installed
 - Skills/agents are ready to use immediately
 - To update later: re-run the same process (if `~/.c4-skills` exists, it will `git pull` automatically)
+
+## Plugin install
+
+1. **Check for skills and agents the install script already placed**: `.managed-by` files that name `claude-skills` (one inside each skill directory, one `.<name>.managed-by` beside each agent file), or symlinks into a claude-skills clone:
+
+   ```bash
+   grep -ls claude-skills ~/.claude/skills/*/.managed-by ~/.agents/skills/*/.managed-by ~/.codex/skills/*/.managed-by .claude/skills/*/.managed-by .agents/skills/*/.managed-by ~/.claude/agents/.*.managed-by .claude/agents/.*.managed-by
+   ```
+
+   If any turn up, tell the user these would appear twice beside the plugin, and let them decide whether to remove them. To remove, set up `REPO_DIR` as in Step 2, then run:
+
+   ```bash
+   cd $REPO_DIR && ./scripts/uninstall.sh [--project <dir>] --tools <tools> skills ALL   # or skill names instead of ALL; `agents ALL` for agents
+   ```
+
+   `--tools claude` clears `.claude/skills`; `--tools codex` clears `.agents/skills` and `.codex/skills`, which other tools may also read.
+
+2. **Install**: run the commands for the user's CLI:
+
+   ```bash
+   # Claude Code
+   claude plugin marketplace add bolasblack/claude-skills
+   claude plugin install c4@c4
+
+   # Codex
+   codex plugin marketplace add bolasblack/claude-skills
+   codex plugin add c4@c4
+
+   # Grok
+   grok plugin marketplace add bolasblack/claude-skills
+   grok plugin install c4 --trust
+   ```
+
+3. **Confirm**: tell the user:
+   - Claude Code invokes plugin skills with the plugin prefix (`/c4:<skill>`), Codex too (`$c4:<skill>`); the bare name works when it is unique.
+   - In Codex, the agents come as skills of the same name: `$c4:security-auditor` runs the security-auditor agent in a subagent.
+   - To update later: `claude plugin marketplace update c4` then `claude plugin update c4@c4` (Claude Code), `codex plugin marketplace upgrade c4` (Codex), `grok plugin update c4` (Grok).
+   - Grok installs from the GitHub repository, so in Grok the plugin follows what is pushed, never local edits.
+   - For pi extensions, continue with Step 1, offering only that type.

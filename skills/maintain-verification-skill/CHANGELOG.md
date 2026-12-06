@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05
+
+### Point Codex and Grok at the c4 harness adapters
+
+- **Changed:** A line under the title tells an agent in Codex or Grok to read the c4 plugin's adapter for that host, `docs/harness/codex.md` or `docs/harness/grok.md`, once per session before following the skill. The adapter maps the Claude Code names c4 skills use to that host's tools, paths and invocation forms. When the file is missing because the skill was installed on its own, the agent follows the skill as written.
+- **Why:** The skill is written in Claude Code names: it names the companion skill as `/create-verification-skill`, a slash form Codex writes as `$create-verification-skill`, looks first under `.claude/skills/`, and launches read-only subagents, which Codex spawns with `spawn_agent` and Grok with `spawn_subagent`. Without a map, an agent in Codex or Grok has to guess the equivalent.
+
 ## 2026-11-02
 
 ### Let people and agents invoke it on every host

@@ -1,0 +1,20 @@
+{
+  "name": "c4",
+  "description": "Every public skill, agent and command of the claude-skills collection, with the hooks the skills ship.",
+  "author": {
+    "name": "c4605"
+  },
+  "homepage": "https://github.com/bolasblack/claude-skills",
+  "repository": "https://github.com/bolasblack/claude-skills",
+  "keywords": [
+    "skills",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "grok"
+  ],
+  "agents": [
+    "./agents/prompt-injection-auditor/AGENT.md",
+    "./agents/security-auditor/AGENT.md"
+  ]
+}

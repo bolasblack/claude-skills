@@ -6,6 +6,8 @@ allowed-tools: Bash, Read, Write, Edit, Glob, WebFetch
 
 # MCP Skill Generator
 
+In Codex or Grok, read the adapter for your host once per session before you follow this skill: `../../docs/harness/codex.md` or `../../docs/harness/grok.md`, relative to this file. If it is missing, follow the skill as written.
+
 Convert MCP servers into Claude Code skills with progressive disclosure pattern.
 
 ## Before You Start

@@ -6,6 +6,8 @@ license: LICENSE.md
 
 # Skill Composer
 
+In Codex or Grok, read the adapter for your host once per session before you follow this skill: `../../docs/harness/codex.md` or `../../docs/harness/grok.md`, relative to this file. If it is missing, follow the skill as written.
+
 When modifying, reviewing, testing, or releasing Skill Composer itself, first read [SPEC.md](SPEC.md) in full. Otherwise do not inspect its eval manifests, fixtures, package tests, or eval runner implementation; none of them validates your target. Step 7 says when to run its scripts' public CLIs, and the target needs no runner copy.
 
 ## Authoring Authority

@@ -13,6 +13,8 @@ hooks:
 
 # Agent Centric
 
+In Codex or Grok, read the adapter for your host once per session before you follow this skill: `../../docs/harness/codex.md` or `../../docs/harness/grok.md`, relative to this file. If it is missing, follow the skill as written.
+
 Framework for agent-centric development. Currently provides AGD (Agent-centric Governance Decision) tracking.
 
 ## Required Setup Check

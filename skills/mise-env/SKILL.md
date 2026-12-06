@@ -6,7 +6,7 @@ compatibility: Claude Code only (hook plugin). Needs mise on PATH and bash.
 
 # mise-env
 
-Installed in the user's skills directory, this skill loads as its own plugin, `mise-env@skills-dir`. Its `SessionStart` hook runs `scripts/mise-env-hook.sh`, which appends
+Installed in the user's skills directory, this skill loads as its own plugin, `mise-env@skills-dir`. Installed from the `c4` marketplace, the `c4` plugin runs the same hook instead, declared in the repository's root `hooks/hooks.json`. The `SessionStart` hook runs `scripts/mise-env-hook.sh`, which appends
 
 ```
 eval "$(mise hook-env -s bash -q)"
@@ -23,8 +23,8 @@ The hook does nothing, silently, when `CLAUDE_ENV_FILE` is empty or `mise` is no
 
 ## Check that it works
 
-1. `claude plugin list` (or `/plugin`) lists `mise-env@skills-dir` as enabled.
+1. `claude plugin list` (or `/plugin`) lists `mise-env@skills-dir` as enabled, or `c4@c4` when installed from the marketplace.
 2. In a directory with a `.mise.toml` that sets `X=a`, then a directory without one, run these as separate Bash commands: `echo $X`, `cd <dir with .mise.toml>`, `echo $X`, `cd <other dir>`, `echo $X`. Expect unset, then `a`, then unset.
 3. `bash scripts/mise-env-hook.test.sh` passes.
 
-The user switches the hook off in `/plugin`. An agent leaves the plugin files as they are.
+The user switches the hook off in `/plugin` (disabling `c4@c4` also turns off every other skill, agent and command it carries). An agent leaves the plugin files as they are.

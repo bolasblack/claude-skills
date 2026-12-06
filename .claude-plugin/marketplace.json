@@ -1,0 +1,15 @@
+{
+  "name": "c4",
+  "owner": {
+    "name": "c4605"
+  },
+  "description": "Personal collection of agent skills, published as one plugin for Claude Code, Codex and Grok.",
+  "plugins": [
+    {
+      "name": "c4",
+      "source": "./",
+      "description": "Every public skill, agent and command of the claude-skills collection, with the hooks the skills ship.",
+      "category": "development"
+    }
+  ]
+}

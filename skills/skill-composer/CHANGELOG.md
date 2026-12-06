@@ -2,6 +2,13 @@
 
 This file records Skill Composer changes so the history travels with standalone distributions that do not include the source repository's Git history. Entries since 3.2.1 are dated; the numbered sections below are earlier releases, kept as written.
 
+## 2026-12-05
+
+### Point Codex and Grok at the c4 harness adapters
+
+- **Changed:** A line under the title tells an agent in Codex or Grok to read the c4 plugin's adapter for that host, `docs/harness/codex.md` or `docs/harness/grok.md`, once per session before following the skill. The adapter maps the Claude Code names c4 skills use to that host's tools, paths and invocation forms. When the file is missing because the skill was installed on its own, the agent follows the skill as written.
+- **Why:** The skill is written in Claude Code names: it tells the agent to invoke other skills through the host's skill mechanism, naming Claude Code's `Skill` tool, and neither host has a skill tool: there the agent reads the skill's `SKILL.md`. Without a map, an agent in Codex or Grok has to guess the equivalent.
+
 ## 2026-11-19
 
 ### Drop the prohibitions on scanning user-level skills and hunting for validators
