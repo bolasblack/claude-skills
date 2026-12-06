@@ -114,20 +114,13 @@ uninstall_all_of_type() {
         return 0
     fi
 
-    local main_file
-    main_file=$(get_main_file "$type")
-
     # ALL uninstalls cover private (private/<type>/) and sunset (_sunset/<type>/)
     # extensions too, so installs made before an extension was sunset can be cleaned up.
-    local root
+    local root dir
     for root in "$PROJECT_DIR/$type" "$PROJECT_DIR/private/$type" "$PROJECT_DIR/_sunset/$type"; do
-        for dir in "$root"/*/; do
-            if [[ -d "$dir" && -f "$dir/$main_file" ]]; then
-                local name
-                name=$(basename "$dir")
-                uninstall_extension "$type" "$name"
-            fi
-        done
+        while IFS= read -r dir; do
+            uninstall_extension "$type" "${dir##*/}"
+        done < <(list_extension_dirs "$root" "$type")
     done
 }
 

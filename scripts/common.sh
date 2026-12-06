@@ -187,6 +187,44 @@ get_main_file() {
     esac
 }
 
+# Print the source directory of each extension of a type under root, one per line.
+# A skill may sit one level down in a group folder: a folder under skills/ that has
+# no SKILL.md of its own. The group folder itself is never an extension.
+list_extension_dirs() {
+    local root="$1"
+    local type="$2"
+    local main_file dir child
+    main_file=$(get_main_file "$type")
+    for dir in "$root"/*/; do
+        dir="${dir%/}"
+        if [[ -f "$dir/$main_file" ]]; then
+            echo "$dir"
+        elif [[ "$type" == "skills" ]]; then
+            for child in "$dir"/*/; do
+                child="${child%/}"
+                if [[ -f "$child/$main_file" ]]; then
+                    echo "$child"
+                fi
+            done
+        fi
+    done
+}
+
+# Print the source directory of the named extension under root; fail if there is none.
+find_extension_dir() {
+    local root="$1"
+    local type="$2"
+    local name="$3"
+    local dir
+    while IFS= read -r dir; do
+        if [[ "${dir##*/}" == "$name" ]]; then
+            echo "$dir"
+            return 0
+        fi
+    done < <(list_extension_dirs "$root" "$type")
+    return 1
+}
+
 # Check if a .managed-by file indicates we own this extension
 is_managed_by_file() {
     local managed_by_file="$1"

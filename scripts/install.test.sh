@@ -476,4 +476,67 @@ output=$("$TEST_ROOT/skill-link-repo/scripts/uninstall.sh" --project "$TEST_ROOT
 [[ ! -e "$target" && ! -L "$target" ]]
 [[ "$output" == *"1 removed, 0 skipped"* ]]
 
+echo "Skills in group folders install by name, ALL, and __ALL; a group folder never installs"
+grouped="$TEST_ROOT/grouped-repo"
+mkdir -p "$grouped/scripts" "$grouped/skills/flat" "$grouped/skills/grp/grouped" \
+    "$grouped/skills/same/same" "$grouped/skills/empty" "$grouped/skills/grp/notes" \
+    "$grouped/private/skills/private-grp/secret-grouped"
+cp "$SCRIPT_DIR/install.sh" "$SCRIPT_DIR/uninstall.sh" "$SCRIPT_DIR/common.sh" "$grouped/scripts/"
+for skill in flat grp/grouped same/same; do
+    printf '# Skill\n' > "$grouped/skills/$skill/SKILL.md"
+done
+printf '# Secret\n' > "$grouped/private/skills/private-grp/secret-grouped/SKILL.md"
+
+project="$TEST_ROOT/grouped-by-name"
+mkdir -p "$project"
+"$grouped/scripts/install.sh" --project "$project" --tools claude \
+    skills grouped same secret-grouped >/dev/null
+for skill in grouped same secret-grouped; do
+    [[ -f "$project/.claude/skills/$skill/SKILL.md" && -f "$project/.claude/skills/$skill/.managed-by" ]]
+done
+[[ ! -e "$project/.claude/skills/grp" ]]
+if "$grouped/scripts/install.sh" --project "$project" --tools claude skills grp \
+    >"$TEST_ROOT/grouped-folder.log" 2>&1; then
+    echo "Expected installing a group folder by name to fail" >&2
+    exit 1
+fi
+output=$("$grouped/scripts/uninstall.sh" --project "$project" --tools claude skills grouped same secret-grouped)
+[[ "$output" == *"3 removed, 0 skipped"* ]]
+
+project="$TEST_ROOT/grouped-symlink"
+mkdir -p "$project"
+"$grouped/scripts/install.sh" --mode symlink --project "$project" --tools claude skills grouped >/dev/null
+target="$project/.claude/skills/grouped"
+[[ -L "$target" && "$(readlink "$target")" == "../../../grouped-repo/skills/grp/grouped" ]]
+
+for all in "skills ALL" "ALL"; do
+    project="$TEST_ROOT/grouped-all-${all// /-}"
+    mkdir -p "$project"
+    # shellcheck disable=SC2086
+    "$grouped/scripts/install.sh" --project "$project" --tools claude $all >/dev/null
+    [[ "$(cd "$project/.claude/skills" && echo *)" == "flat grouped same" ]]
+done
+for all in "skills __ALL" "__ALL"; do
+    project="$TEST_ROOT/grouped-private-${all// /-}"
+    mkdir -p "$project"
+    # shellcheck disable=SC2086
+    "$grouped/scripts/install.sh" --project "$project" --tools claude $all >/dev/null
+    [[ "$(cd "$project/.claude/skills" && echo *)" == "flat grouped same secret-grouped" ]]
+    output=$("$grouped/scripts/uninstall.sh" --project "$project" --tools claude ${all/__ALL/ALL})
+    [[ "$output" == *"4 removed, 0 skipped"* ]]
+    [[ "$(cd "$project/.claude/skills" && echo *)" == "*" ]]
+done
+
+echo "Uninstall ALL removes installs of sunset skills in a group folder"
+mkdir -p "$grouped/_sunset/skills/old-grp/retired-grouped" "$TEST_ROOT/grouped-sunset/.claude/skills/retired-grouped"
+printf '# Retired\n' > "$grouped/_sunset/skills/old-grp/retired-grouped/SKILL.md"
+printf 'bolasblack/claude-skills\n' > "$TEST_ROOT/grouped-sunset/.claude/skills/retired-grouped/.managed-by"
+"$grouped/scripts/uninstall.sh" --project "$TEST_ROOT/grouped-sunset" --tools claude skills ALL >/dev/null
+[[ ! -e "$TEST_ROOT/grouped-sunset/.claude/skills/retired-grouped" ]]
+
+echo "Usage lists grouped skills and never a group folder"
+output=$("$grouped/scripts/install.sh" 2>&1 || true)
+[[ "$output" == *"  grouped"* && "$output" == *"  same"* && "$output" == *"  secret-grouped (private)"* ]]
+[[ "$output" != *"  grp"* && "$output" != *"  empty"* && "$output" != *"  private-grp"* ]]
+
 echo "install tests passed"

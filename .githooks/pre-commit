@@ -1,0 +1,15 @@
+#!/bin/sh
+# Syncs the skill group entries of the c4 plugin manifests, then fails the
+# commit when a manifest differs from what is staged. It never stages anything:
+# the committer reviews the change and stages it.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+manifests=$(python3 -I scripts/sync-skill-groups.py) || exit 1
+
+# shellcheck disable=SC2086 # one manifest path per word
+if ! git diff --quiet -- $manifests; then
+    echo "pre-commit: these plugin manifests differ from what is staged:" >&2
+    git diff --name-only -- $manifests >&2
+    echo "Review the change with git diff, stage it with git add, then commit again." >&2
+    exit 1
+fi

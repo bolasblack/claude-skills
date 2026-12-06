@@ -70,27 +70,22 @@ usage() {
     echo ""
     echo "Available extensions:"
     echo ""
-    echo "Skills:"
-    for dir in "$PROJECT_DIR"/skills/*/ "$PROJECT_DIR"/private/skills/*/; do
-        if [[ -d "$dir" && -f "$dir/SKILL.md" ]]; then
-            [[ "$dir" == */private/* ]] && echo "  $(basename "$dir") (private)" || echo "  $(basename "$dir")"
-        fi
+    local type label dir
+    for type in skills commands agents; do
+        case "$type" in
+            skills) label="Skills" ;;
+            commands) label="Commands" ;;
+            agents) label="Agents" ;;
+        esac
+        echo "$label:"
+        while IFS= read -r dir; do
+            echo "  ${dir##*/}"
+        done < <(list_extension_dirs "$PROJECT_DIR/$type" "$type")
+        while IFS= read -r dir; do
+            echo "  ${dir##*/} (private)"
+        done < <(list_extension_dirs "$PROJECT_DIR/private/$type" "$type")
+        echo ""
     done
-    echo ""
-    echo "Commands:"
-    for dir in "$PROJECT_DIR"/commands/*/ "$PROJECT_DIR"/private/commands/*/; do
-        if [[ -d "$dir" && -f "$dir/COMMAND.md" ]]; then
-            [[ "$dir" == */private/* ]] && echo "  $(basename "$dir") (private)" || echo "  $(basename "$dir")"
-        fi
-    done
-    echo ""
-    echo "Agents:"
-    for dir in "$PROJECT_DIR"/agents/*/ "$PROJECT_DIR"/private/agents/*/; do
-        if [[ -d "$dir" && -f "$dir/AGENT.md" ]]; then
-            [[ "$dir" == */private/* ]] && echo "  $(basename "$dir") (private)" || echo "  $(basename "$dir")"
-        fi
-    done
-    echo ""
     echo "Pi Extensions:"
     local pi_extensions_dir
     pi_extensions_dir=$(get_pi_extensions_dir)
@@ -219,20 +214,10 @@ install_from_source() {
 install_extension() {
     local type="$1"
     local name="$2"
-    local source_path="$PROJECT_DIR/$type/$name"
-    if [[ ! -d "$source_path" && -d "$PROJECT_DIR/private/$type/$name" ]]; then
-        source_path="$PROJECT_DIR/private/$type/$name"
-    fi
-    local main_file
-    main_file=$(get_main_file "$type")
-
-    if [[ ! -d "$source_path" ]]; then
-        echo "Error: Extension directory not found: $source_path"
-        return 1
-    fi
-
-    if [[ ! -f "$source_path/$main_file" ]]; then
-        echo "Error: Not a valid $type (missing $main_file): $source_path"
+    local source_path
+    if ! source_path=$(find_extension_dir "$PROJECT_DIR/$type" "$type" "$name") &&
+        ! source_path=$(find_extension_dir "$PROJECT_DIR/private/$type" "$type" "$name"); then
+        echo "Error: No $type named $name in $PROJECT_DIR/$type or $PROJECT_DIR/private/$type"
         return 1
     fi
 
@@ -270,24 +255,17 @@ install_all_of_type() {
         return 0
     fi
 
-    local main_file
-    main_file=$(get_main_file "$type")
-
     # Private extensions (private/<type>/): __ALL only.
     local roots=("$PROJECT_DIR/$type")
     if [[ "$include_private" == "true" && -d "$PROJECT_DIR/private/$type" ]]; then
         roots+=("$PROJECT_DIR/private/$type")
     fi
 
-    local root
+    local root dir
     for root in "${roots[@]}"; do
-        for dir in "$root"/*/; do
-            if [[ -d "$dir" && -f "$dir/$main_file" ]]; then
-                local name
-                name=$(basename "$dir")
-                install_extension "$type" "$name"
-            fi
-        done
+        while IFS= read -r dir; do
+            install_extension "$type" "${dir##*/}"
+        done < <(list_extension_dirs "$root" "$type")
     done
 }
 
