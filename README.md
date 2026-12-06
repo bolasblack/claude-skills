@@ -78,6 +78,7 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 |-------|-------------|
 | 🌐 [code-design-modules](./skills/code-design/code-design-modules/) | Principle: deep-module design vocabulary (module, interface, depth, seam, adapter, leverage, locality) applied while writing or reviewing code, with guides to deepening shallow modules and designing an interface twice |
 | 🌐 [code-design-comments](./skills/code-design/code-design-comments/) | Judgment for code comments while writing or reviewing code: keep only license headers, foreign gotchas, tool-parsed directives, API docs and issue links; check claims against the code's history; encode constraints as types, tests, runtime checks or lints |
+| 🌐 [code-design-prose](./skills/code-design/code-design-prose/) | Principle for agent-facing instructions (skills, CLAUDE.md, AGENTS.md, rules, prompts): a rule a check can enforce becomes that check, a hard rule no check can catch becomes a guardrail in repos that use them, prose that restates code or checks goes, only judgment calls stay as text |
 
 ### code-sweep
 
@@ -85,6 +86,7 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 |-------|-------------|
 | 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `code-design-modules`, `grill-me` and `agent-centric` |
 | 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and offer encodings for claimed constraints |
+| 🌐 [code-sweep-prose](./skills/code-sweep/code-sweep-prose/) | Sweep a scope's agent instruction files claim by claim: encode enforceable rules as checks seen failing on a real violation, move hard rules to guardrails, delete dead prose, prune surviving judgment calls by blinded ablation, and report byte sizes |
 
 ## Agents
 

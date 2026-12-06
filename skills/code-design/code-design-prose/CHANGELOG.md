@@ -1,0 +1,8 @@
+# Changelog
+
+## 2026-12-06
+
+### Add the prose principle from pstack
+
+- **Changed:** Add `code-design-prose`, a principle for agent-facing instruction text, from Cursor's pstack plugin at `ab87fbc2134ca71833bfb23e44ac4cb398960053` with the upstream MIT license. It merges the judgment of `no-prose` with `principle-encode-lessons-in-structure` into four kinds of claim: restates (deleted), enforceable (encoded as a check), hard rule (a GRL rule written through the `guardrails` skill in a repository with `.agents/guardrails/index.md`, otherwise prose in the narrowest place every task it governs reads), and judgment (kept as short text). Other local changes: "prose" is defined and the opening says why a check beats a sentence; "restates" covers what one file or one command already tells the agent; hooks join the kinds of check; a rule counts as encoded once its check fails on a real violation, and its prose stays until then; the "more prominent, with an example" advice applies only to lessons agents keep breaking; a harness pointer line is added; `disable-model-invocation` is not carried; the description is written for a model; `license: MIT` and a change notice are added.
+- **Why:** The user wanted the no-prose idea in two places: as a principle applied while instructions are written or reviewed, and as an action that sweeps a codebase on purpose, which invokes this principle by name. The user decided that rules no check can catch go to guardrails. Claude Code's `Skill` tool refuses a skill that sets `disable-model-invocation: true`. The unlimited "more prominent" advice contradicted keeping survivors concise. AGD-008 keeps the upstream license and its notice in the extension directory.
