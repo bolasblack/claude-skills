@@ -10,3 +10,4 @@ decisions/AGD-007_agd-system-purpose.md -(r)-> decisions/AGD-006_related-relatio
 decisions/AGD-009_mit-repository-license.md -(u)-> decisions/AGD-008_repository-and-imported-licenses.md
 decisions/AGD-010_claude-plugins-directory.md -(u)-> decisions/AGD-009_mit-repository-license.md
 decisions/AGD-011_skill-group-folders.md -(u)-> decisions/AGD-010_claude-plugins-directory.md
+decisions/AGD-012_skill-sync-reads-index-and-checks-names.md -(u)-> decisions/AGD-011_skill-group-folders.md
