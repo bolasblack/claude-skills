@@ -47,7 +47,7 @@ Use Skill Composer when a skill must remain maintainable across agent harnesses,
 - `references/frontmatter.md`, `package-layout.md`, `portability.md`, `distribution.md`, `workflow-patterns.md`, `authoring-examples.md`, `writing.md`, `changelog.md`, `spec.md`, `rule-reasons.md`, and `troubleshooting.md` - Portable lookup material, one file per concern, each read in full when its `SKILL.md` pointer fires
 - [references/evaluation.md](references/evaluation.md) - Conditionally loaded eval-suite contract, target evidence boundaries, and tuning methodology
 - `CHANGELOG.md` - Portable release history for Skill Composer
-- `LICENSE.md` - Package-local copy of the repository's applicable use notice
+- `LICENSE.md` - Package-local copy of the repository's MIT License
 - `scripts/fetch-harness-docs.py` - Optional standard-library fetcher for validated, provenance-bearing temporary evidence bundles
 - `references/bounded-entry-point.md` - Why `SKILL.md` is capped at 15,000 bytes and the other Bounded Entry Point rules exist, with their evidence; reached by why links from `SKILL.md`, `SPEC.md`, and `references/package-check.md`, not read during a run
 - `references/package-check.md` - Each package check's requirement, why it exists, and how to choose the fix, read in full when the check reports a finding; the check's output points there instead of printing reasons
@@ -87,7 +87,7 @@ file-size limits and is skipped where that facility is unavailable.
 Earlier release history attributes the original version to
 [caoer](https://github.com/caoer), but the exact upstream artifact and its license have
 not been verified. This package therefore does not infer upstream redistribution
-rights. Its applicable repository notice travels in [LICENSE.md](LICENSE.md). v3.0.0
+rights. Its repository license, MIT, travels in [LICENSE.md](LICENSE.md). v3.0.0
 was rewritten using Anthropic's official guide; current work tracks the open
 specification and researches target-specific facts on demand.
 

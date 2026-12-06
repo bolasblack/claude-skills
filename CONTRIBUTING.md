@@ -30,11 +30,11 @@ claude-extensions/
 
 ## Licenses
 
-See [AGD-008](.agents/decisions/AGD-008_repository-and-imported-licenses.md).
+See [AGD-008](.agents/decisions/AGD-008_repository-and-imported-licenses.md) and [AGD-009](.agents/decisions/AGD-009_mit-repository-license.md).
 
-Extensions written for this repository use its license: personal use.
+Extensions written for this repository use its license: the [MIT License](./LICENSE).
 
-An imported extension keeps the upstream license. Do not relicense it to personal use.
+An imported extension keeps the upstream license. Do not relicense it to MIT.
 
 ## Importing Extensions
 

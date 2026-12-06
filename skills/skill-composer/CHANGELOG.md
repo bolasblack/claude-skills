@@ -2,6 +2,13 @@
 
 This file records Skill Composer changes so the history travels with standalone distributions that do not include the source repository's Git history. Entries since 3.2.1 are dated; the numbered sections below are earlier releases, kept as written.
 
+## 2026-12-06
+
+### License the package under MIT
+
+- **Changed:** `LICENSE.md` now holds the MIT License text, copyright c4605, in place of the `Personal use` notice. The package test checks that the bundled license file is the MIT License.
+- **Why:** The repository relicensed the work written in it from personal use to MIT (AGD-009), and this package carries a copy of the repository license.
+
 ## 2026-12-05
 
 ### Point Codex and Grok at the c4 harness adapters

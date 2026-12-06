@@ -1,7 +1,8 @@
 ---
-title: "Repository license and imported upstream licenses"
-description: "Work written here is personal use. An imported extension keeps its upstream license and the notices that license requires."
+title: Repository license and imported upstream licenses
+description: Work written here is personal use. An imported extension keeps its upstream license and the notices that license requires.
 tags: global
+updated_by: AGD-009
 ---
 
 ## Context

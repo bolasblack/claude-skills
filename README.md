@@ -192,6 +192,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on importing or creating
 
 ## License
 
-Extensions, scripts, and docs written in this repository are under its license: personal use.
+Extensions, scripts, and docs written in this repository are under the [MIT License](./LICENSE).
 
-Imported extensions keep their own upstream licenses. The license text and attribution live with the imported extension. See [AGD-008](.agents/decisions/AGD-008_repository-and-imported-licenses.md).
+Imported extensions keep their own upstream licenses. The license text and attribution live with the imported extension. See [AGD-008](.agents/decisions/AGD-008_repository-and-imported-licenses.md) and [AGD-009](.agents/decisions/AGD-009_mit-repository-license.md).

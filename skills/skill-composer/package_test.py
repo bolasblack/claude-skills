@@ -40,9 +40,10 @@ class SkillComposerPackageTest(unittest.TestCase):
 
         self.assertEqual({"name", "description", "license"}, set(fields))
         self.assertEqual("LICENSE.md", fields["license"])
-        self.assertEqual(
-            "# License\n\nPersonal use.\n",
-            PACKAGE.joinpath(fields["license"]).read_text(encoding="utf-8"),
+        self.assertTrue(
+            PACKAGE.joinpath(fields["license"])
+            .read_text(encoding="utf-8")
+            .startswith("MIT License\n"),
         )
 
     def test_package_check_passes_on_skill_composer_itself(self):
