@@ -206,3 +206,14 @@ For local development and testing after creating or importing an extension, run 
 ./scripts/install.sh agents <agent-name>
 ./scripts/install.sh pi-extensions <extension-name>
 ```
+
+### Testing the c4 plugin in Claude Code
+
+`claude --plugin-dir plugins/c4` loads neither grouped skills nor c4's agents: Claude Code rejects `./skills/<group>/` and the agent paths, which it reaches through the plugin's symlinks, as escaping the plugin directory. Install the plugin from this repository as a local-directory marketplace instead, which reads the plugin in place:
+
+```bash
+claude plugin marketplace add <path-to-this-repository>
+claude plugin install c4@c4
+```
+
+For `--plugin-dir`, load a copy with the symlinks resolved: `cp -rL plugins/c4 <copy>`, then `claude --plugin-dir <copy>`.
