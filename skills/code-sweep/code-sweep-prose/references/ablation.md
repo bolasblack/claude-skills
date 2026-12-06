@@ -1,6 +1,10 @@
 # Blinded ablation
 
-How to keep step 3's runs blind, run them, and grade them. Step 3 sets the tasks, the prune rule and the conditions. Scale the design to the change: use only the controls that can change the prune decision.
+How to count step 3's runs, keep them blind, run them, and grade them. Step 3 sets the tasks, the prune rule and the conditions. Scale the design to the change: use only the controls that can change the prune decision.
+
+## Cost
+
+Count the runs before asking: tasks × 3 conditions × 3 replicates, with a negative-control task counted as a task, times the number of models when each task repeats per model; plus 1 pilot run, and 1 judge run, or 2 for pairwise judging, unless the probe tests decide. One task on one model is 9 + 1 + 1 = 11 runs; two tasks with a negative control, 27 + 1 + 1 = 29.
 
 ## Blinding
 
@@ -16,11 +20,11 @@ How to keep step 3's runs blind, run them, and grade them. Step 3 sets the tasks
 
 1. Freeze the conditions, tasks, probe tests, exclusion rule and prune rule before any run. Write a 3-6 criterion rubric only for subjective dimensions a judge must score. Hold both back from candidates. Add a negative-control task when the prose could over-trigger or bloat unrelated work.
 2. Give each run its own copy of the repository, outside it: the tree as step 2 left it, with that condition's text removed, committed as the only commit of a fresh `git init`, so its history holds no other condition.
-3. Pilot one Condition A run first. Rule out ceiling or floor effects, and confirm from its transcript that it saw its own copy's instructions and skills, not yours. If your host's subagents inherit your session's instructions or skills, start each candidate as a separate agent session whose working directory is its copy; otherwise the conditions do not differ.
+3. Pilot one Condition A run first. Rule out ceiling or floor effects, confirm from its transcript that it read its own copy's instructions and skills, and note what it inherited from your session.
 
 ## Run
 
-Spawn each candidate as a fresh subagent (in Claude Code, the `Agent` tool) that sees only its prompt, all of them at once and in the background where the host allows, each in its own copy with the same prompt. Use the same model for every condition, by default your session's; when the repository's instructions serve several models, repeat each task on each model the host offers. When a run produces nothing, carry on with the rest and report the dropout. Report totals over all assigned runs before any slice that drops runs, and call a gap inside the replicate spread inconclusive.
+Spawn each candidate as a fresh subagent of this session (in Claude Code, the `Agent` tool) that gets only its prompt from you, all of them at once and in the background where the host allows, each in its own copy with the same prompt. Candidates are always subagents, never separate agent sessions. A subagent inherits what your session loaded, such as the user's own configuration and skills, so every condition carries that text and Condition C is approximate; state this caveat with the scorecard. Use the same model for every condition, by default your session's; when the repository's instructions serve several models, repeat each task on each model the host offers. When a run produces nothing, carry on with the rest and report the dropout. Report totals over all assigned runs before any slice that drops runs, and call a gap inside the replicate spread inconclusive.
 
 ## Grade
 

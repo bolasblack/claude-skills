@@ -48,7 +48,7 @@ When a pass fails or its skill is not installed, say so in the combined result a
 ## Combined result
 
 - **Changed:** per pass, the files its snapshots show and the figures its report gave.
-- **Open:** one list of the items the passes report as needing action, such as the comments pass's unenforced constraints and other open work, the prose pass's proposed runtime checks, and the modules pass's candidates. An open item about code or docs a candidate covers goes under that candidate, the first one when it touches two, since deepening that module may settle it.
+- **Open:** one list of the items the passes report as needing action, such as the comments pass's unenforced constraints and other open work, the prose pass's proposed runtime checks and ablation, and the modules pass's candidates. An open item about code or docs a candidate covers goes under that candidate, the first one when it touches two, since deepening that module may settle it.
 - **Kept:** a short list of the judgment calls the prose pass kept.
 - **Next:** the modules report's path and its question.
 

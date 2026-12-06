@@ -1,6 +1,6 @@
 ---
 name: code-sweep-prose
-description: "Sweep the agent-facing instruction files in a scope: replace enforceable rules with checks, move hard rules to guardrails, delete prose that restates code or checks, and prune the rest by blinded ablation. Use for /code-sweep-prose, or when asked to audit, prune or sweep agent instruction files."
+description: "Sweep the agent-facing instruction files in a scope: replace enforceable rules with checks, move hard rules to guardrails, delete prose that restates code or checks, and, once approved, prune the rest by blinded ablation. Use for /code-sweep-prose, or when asked to audit, prune or sweep agent instruction files."
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 In Codex or Grok, read the adapter for your host once per session before you follow this skill: `../../../docs/harness/codex.md` or `../../../docs/harness/grok.md`, relative to this file. If it is missing, follow the skill as written.
 
-Audit the agent-facing prose in scope, replace each rule that structure can hold, and keep only prose that proves its value under blinded ablation.
+Audit the agent-facing prose in scope, replace each rule that structure can hold, and, when the user approves the runs, keep only prose that proves its value under blinded ablation.
 
 Before step 1, invoke the `code-design-prose` skill by name through your host's skill mechanism (in Claude Code, the `Skill` tool). Its kinds of claim and its rules decide every classification and edit below. If it is not available, stop and report that it is missing.
 
@@ -30,32 +30,33 @@ List every agent-facing instruction file in scope, including `AGENTS.md`, `CLAUD
 
 **Done when** every claim is deleted, replaced by a check seen failing, moved to a GRL rule, listed as proposed, or kept as prose in its place.
 
-If no judgment call survives step 2, or if you are reviewing a single short file whose only survivors are concise hard rules, stop here and reply concisely, naming anything proposed, without an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to step 3 for the surviving prose instead of padding the reply with an unrun plan.
+If no judgment call survives step 2, or if you are reviewing a single short file whose only survivors are concise hard rules, stop here and reply concisely, naming anything proposed, without an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, follow step 3 only through its estimate and list the ablation as proposed, instead of padding the reply with an unrun plan.
 
-## 3. Run a blinded ablation eval on surviving prose
+## 3. Ask, then run a blinded ablation eval on surviving prose
 
-Before running any arm, read [references/ablation.md](references/ablation.md) in full and follow it for blinding, running and grading. The text under test is the surviving judgment calls; every condition keeps the surviving hard rules, which a few sample tasks rarely exercise.
+Before estimating, read [references/ablation.md](references/ablation.md) in full and follow it for the cost, blinding, running and grading. The text under test is the surviving judgment calls; every condition keeps the surviving hard rules, which a few sample tasks rarely exercise.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
-2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
-3. Run 3 fresh isolated replicates per condition on clean copies that differ only in the text under test:
+2. Estimate the runs as the reference's Cost section counts them. The ablation starts only on the user's yes. Interactive, name the judgment calls it would test and the estimate, and ask. Unattended or without a yes, stop step 3 here and list the ablation as proposed in step 4.
+3. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
+4. Run 3 fresh isolated replicates per condition on clean copies that differ only in the text under test:
    - Condition A has the full current instructions and skills.
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with none of the repository's skills or extra docs.
-4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling copies, or other runs.
-5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge, counterbalancing order for pairwise comparisons.
+5. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling copies, or other runs.
+6. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge, counterbalancing order for pairwise comparisons.
 
-**Done when** every assigned run is graded or reported as a dropout.
+**Done when** every assigned run is graded or reported as a dropout, or the ablation is listed as proposed with its estimate.
 
 ## 4. Report, prune by the rule, and encode failures
 
-The scorecard and items 2 to 4 apply only when step 3 ran.
+The scorecard and items 2 to 4 apply only when the ablation ran.
 
-1. Report byte sizes before and after; the checks added, each with the real violation it failed on; the runtime checks and GRL moves proposed but not applied; and the scorecard across Conditions A, B, and C with medians, replicate spreads, and probe pass rates.
+1. Report byte sizes before and after; the checks added, each with the real violation it failed on; the runtime checks and GRL moves proposed but not applied; the ablation, when it did not run, as proposed with the judgment calls it would test and its estimated runs; and the scorecard across Conditions A, B, and C with medians, replicate spreads, and probe pass rates.
 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
 3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
 4. Convert every recurring failure mode seen across replicates into a check, or a GRL rule where the principle sends it, instead of adding new prose.
-5. List the surviving judgment calls by file. When step 3 did not run, mark them unproven.
+5. List the surviving judgment calls by file. When the ablation did not run, mark them unproven.
 6. When the repository has no `.agents/guardrails/index.md` and hard rules survive as prose, propose adopting the guardrails framework and list those rules.
 
 <!-- Modified from cursor/plugins pstack/skills/no-prose/SKILL.md at ab87fbc2134ca71833bfb23e44ac4cb398960053 (MIT, Copyright (c) 2026 Lauren Tan); changes listed in README.md. -->
