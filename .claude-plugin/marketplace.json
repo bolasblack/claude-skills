@@ -3,12 +3,18 @@
   "owner": {
     "name": "c4605"
   },
-  "description": "Personal collection of agent skills, published as one plugin for Claude Code, Codex and Grok.",
+  "description": "Personal collection of agent skills, published as plugins for Claude Code, Codex and Grok.",
   "plugins": [
     {
       "name": "c4",
-      "source": "./",
-      "description": "Every public skill, agent and command of the claude-skills collection, with the hooks the skills ship.",
+      "source": "./plugins/c4",
+      "description": "Every public skill, agent and command of the claude-skills collection.",
+      "category": "development"
+    },
+    {
+      "name": "mise-env",
+      "source": "./plugins/mise-env",
+      "description": "Claude Code only: each Bash command sees the mise environment of the directory it runs in.",
       "category": "development"
     }
   ]

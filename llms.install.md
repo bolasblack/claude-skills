@@ -8,10 +8,10 @@ Follow this workflow step by step.
 Ask the user to pick one, unless their message already names it:
 
 > Install with:
-> 1. **The `c4` plugin**: every public skill, agent and command at once, with the skills' hooks, for Claude Code, Codex or Grok. Updates through the CLI.
+> 1. **The `c4` plugin**: every public skill, agent and command at once, for Claude Code, Codex or Grok. Updates through the CLI.
 > 2. **The install script**: pick individual extensions, or install pi extensions, for OpenCode or pi, or into one project.
 
-Codex has no plugin agents, so in Codex the plugin brings each agent as a skill of the same name that runs the agent in a subagent. Pi extensions always go through the install script. Use one method per machine: a skill or agent installed both ways appears twice, and a skill's hooks run twice.
+Codex has no plugin agents, so in Codex the plugin brings each agent as a skill of the same name that runs the agent in a subagent. Pi extensions always go through the install script. The `mise-env` skill installs only as its own Claude Code plugin, `mise-env@c4`; the install script and `npx skills` do not carry it, so when the user wants it, use the plugin install for it. Use one method per machine: a skill or agent installed both ways appears twice, and a skill's hooks run twice.
 
 - **Plugin** → follow [Plugin install](#plugin-install) instead of Steps 1–4.
 - **Install script** → continue with Step 1.
@@ -160,6 +160,7 @@ Tell the user:
    # Claude Code
    claude plugin marketplace add bolasblack/claude-skills
    claude plugin install c4@c4
+   claude plugin install mise-env@c4   # only if the user wants mise-env
 
    # Codex
    codex plugin marketplace add bolasblack/claude-skills
@@ -173,6 +174,6 @@ Tell the user:
 3. **Confirm**: tell the user:
    - Claude Code invokes plugin skills with the plugin prefix (`/c4:<skill>`), Codex too (`$c4:<skill>`); the bare name works when it is unique.
    - In Codex, the agents come as skills of the same name: `$c4:security-auditor` runs the security-auditor agent in a subagent.
-   - To update later: `claude plugin marketplace update c4` then `claude plugin update c4@c4` (Claude Code), `codex plugin marketplace upgrade c4` (Codex), `grok plugin update c4` (Grok).
+   - To update later: `claude plugin marketplace update c4` then `claude plugin update c4@c4` and, if installed, `claude plugin update mise-env@c4` (Claude Code), `codex plugin marketplace upgrade c4` (Codex), `grok plugin update c4` (Grok).
    - Grok installs from the GitHub repository, so in Grok the plugin follows what is pushed, never local edits.
    - For pi extensions, continue with Step 1, offering only that type.

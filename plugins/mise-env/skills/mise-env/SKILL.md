@@ -1,12 +1,14 @@
 ---
 name: mise-env
-description: Gives each Claude Code Bash command the mise environment of the directory it runs in, through a SessionStart hook this skill ships. Use when Bash commands show mise variables or tool versions from the wrong directory, such as one inherited from a shared `claude --bg` daemon, or when asked how mise env works in Claude Code sessions.
-compatibility: Claude Code only (hook plugin). Needs mise on PATH and bash.
+description: Gives each Claude Code Bash command the mise environment of the directory it runs in, through a SessionStart hook the mise-env plugin ships. Use when Bash commands show mise variables or tool versions from the wrong directory, such as one inherited from a shared `claude --bg` daemon, or when asked how mise env works in Claude Code sessions.
+compatibility: Claude Code only, installed as the mise-env plugin from the c4 marketplace. Needs mise on PATH and bash.
+metadata:
+  internal: "true"
 ---
 
 # mise-env
 
-Installed in the user's skills directory, this skill loads as its own plugin, `mise-env@skills-dir`. Installed from the `c4` marketplace, the `c4` plugin runs the same hook instead, declared in the repository's root `hooks/hooks.json`. The `SessionStart` hook runs `scripts/mise-env-hook.sh`, which appends
+This skill and its hook ship as the `mise-env` plugin of the `c4` marketplace (`mise-env@c4`). The plugin's `SessionStart` hook runs `scripts/mise-env-hook.sh` at the plugin root (`../../scripts/` from this file), which appends
 
 ```
 eval "$(mise hook-env -s bash -q)"
@@ -23,8 +25,8 @@ The hook does nothing, silently, when `CLAUDE_ENV_FILE` is empty or `mise` is no
 
 ## Check that it works
 
-1. `claude plugin list` (or `/plugin`) lists `mise-env@skills-dir` as enabled, or `c4@c4` when installed from the marketplace.
+1. `claude plugin list` (or `/plugin`) lists `mise-env@c4` as enabled.
 2. In a directory with a `.mise.toml` that sets `X=a`, then a directory without one, run these as separate Bash commands: `echo $X`, `cd <dir with .mise.toml>`, `echo $X`, `cd <other dir>`, `echo $X`. Expect unset, then `a`, then unset.
-3. `bash scripts/mise-env-hook.test.sh` passes.
+3. `bash ../../scripts/mise-env-hook.test.sh`, run from this file's directory, passes.
 
-The user switches the hook off in `/plugin` (disabling `c4@c4` also turns off every other skill, agent and command it carries). An agent leaves the plugin files as they are.
+The user switches the hook off in `/plugin` by disabling `mise-env@c4`. An agent leaves the plugin files as they are.

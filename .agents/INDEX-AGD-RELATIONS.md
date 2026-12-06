@@ -8,3 +8,4 @@ decisions/AGD-006_related-relationship-semantics.md -(u)-> decisions/AGD-003_ind
 decisions/AGD-007_agd-system-purpose.md -(r)-> decisions/AGD-003_index-file-design.md
 decisions/AGD-007_agd-system-purpose.md -(r)-> decisions/AGD-006_related-relationship-semantics.md
 decisions/AGD-009_mit-repository-license.md -(u)-> decisions/AGD-008_repository-and-imported-licenses.md
+decisions/AGD-010_claude-plugins-directory.md -(u)-> decisions/AGD-009_mit-repository-license.md

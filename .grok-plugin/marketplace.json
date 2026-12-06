@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "c4",
-      "description": "Every public skill, agent and command of the claude-skills collection, with the hooks the skills ship.",
+      "description": "Every public skill, agent and command of the claude-skills collection.",
       "category": "development",
       "source": {
         "source": "url",

@@ -9,10 +9,11 @@ Compatible with Claude Code, Codex, OpenCode, and pi.
 
 ```
 .
-├── .claude-plugin/  # c4 marketplace + plugin manifests (Claude Code, Codex); plugin root is the repo
+├── .claude-plugin/  # c4 marketplace for Claude Code: lists the plugins in plugins/
+├── plugins/         # Claude Code plugins: c4/ (manifest + symlinks to skills/, agents/, commands/), mise-env/
+├── .agents/plugins/ # c4 marketplace for Codex; its c4 plugin is rooted at the repo
+├── .codex-plugin/   # Codex's c4 plugin manifest, plus skills/: one Codex-only shim skill per agent
 ├── .grok-plugin/    # c4 marketplace + plugin manifests (Grok); entry points at the repo URL
-├── .codex-plugin/   # c4 plugin manifest Codex reads first, plus skills/: one Codex-only shim skill per agent
-├── hooks/hooks.json # c4 plugin hooks: the hooks the skills ship
 ├── docs/harness/    # c4 adapters mapping the Claude Code names in skills to Codex and Grok
 ├── skills/          # Skill definitions (SKILL.md)
 ├── commands/        # Command definitions (COMMAND.md)
@@ -76,7 +77,7 @@ Without `--project`, installation targets detected tools under the home director
 - Write prompts in English for consistency
 - Use the installation script for copies or explicit `--mode symlink` installs
 - Update README.md whenever adding or removing any command, agent, or skill
-- The `c4` plugin is rooted at the repository: every `skills/<name>/` and command joins it automatically; never list skills or commands in the manifests. Codex has no plugin agents; it gets each agent through a Codex-only shim skill in `.codex-plugin/skills/<name>/` that spawns a subagent to run the agent's `AGENT.md`, the single source of its instructions. A new agent needs (i) its `AGENT.md` path in the `agents` list of `.claude-plugin/plugin.json`, (ii) its folder in the `agents` list of `.grok-plugin/plugin.json`, and (iii) a shim skill in `.codex-plugin/skills/<name>/`. Keep the metadata of `.codex-plugin/plugin.json` in step with the other two manifests. A skill that ships a hook in `skills/<name>/hooks/hooks.json` must also mirror it in the root `hooks/hooks.json`, with each path written as `${CLAUDE_PLUGIN_ROOT}/skills/<name>/...`. A skill or agent that uses a Claude Code name (a tool, path, environment variable, hook, invocation form or model that Codex or Grok lacks) carries the harness pointer line, copied word for word from an existing skill, directly under its H1 (an agent: under its frontmatter). A Claude Code name newly used by a skill or agent needs a row in both `docs/harness/codex.md` and `docs/harness/grok.md`. Pi extensions are not in the plugin.
+- Every `skills/<name>/` and command joins the `c4` plugin automatically; never list skills or commands in the manifests. Claude Code reads the c4 plugin at `plugins/c4/` through its symlinks to `skills/`, `agents/` and `commands/`; Codex and Grok drop symlinks, so for them the c4 plugin is rooted at the repository. Codex has no plugin agents; it gets each agent through a Codex-only shim skill in `.codex-plugin/skills/<name>/` that spawns a subagent to run the agent's `AGENT.md`, the single source of its instructions. A new agent needs (i) its `AGENT.md` path in the `agents` list of `plugins/c4/.claude-plugin/plugin.json`, (ii) its folder in the `agents` list of `.grok-plugin/plugin.json`, and (iii) a shim skill in `.codex-plugin/skills/<name>/`. Keep the metadata of `.codex-plugin/plugin.json` in step with the other two c4 manifests, and the c4 entry of `.agents/plugins/marketplace.json` in step with the one in `.claude-plugin/marketplace.json`. A skill that needs a plugin hook ships as its own Claude Code plugin, like `mise-env`: `plugins/<name>/` holds `.claude-plugin/plugin.json`, `hooks/hooks.json` and the hook's scripts; the skill sits in `plugins/<name>/skills/<name>/` with `metadata: {internal: "true"}` so `npx skills` leaves it out; `.claude-plugin/marketplace.json` lists the plugin; README and `llms.install.md` say it installs only as a plugin. Keep `skills/` free of `.claude-plugin/` folders: claude.ai's marketplace sync rejects a plugin that contains a second manifest. A skill or agent that uses a Claude Code name (a tool, path, environment variable, hook, invocation form or model that Codex or Grok lacks) carries the harness pointer line, copied word for word from an existing skill, directly under its H1 (an agent: under its frontmatter). A Claude Code name newly used by a skill or agent needs a row in both `docs/harness/codex.md` and `docs/harness/grok.md`. Pi extensions are not in the plugin.
 - Environment-specific or unpublished skills live in the private repo (`private/skills/`), not in the public list — see Private Extensions
 
 ## Thinking Principles

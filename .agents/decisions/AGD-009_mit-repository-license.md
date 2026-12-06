@@ -1,8 +1,9 @@
 ---
-title: "MIT license for work written in this repository"
-description: "Extensions, scripts, and docs written here are MIT, replacing personal use. Imported extensions still keep their upstream license."
+title: MIT license for work written in this repository
+description: Extensions, scripts, and docs written here are MIT, replacing personal use. Imported extensions still keep their upstream license.
 tags: global
 updates: AGD-008
+updated_by: AGD-010
 ---
 
 ## Context

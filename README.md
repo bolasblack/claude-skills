@@ -24,16 +24,17 @@ npx skills add bolasblack/claude-skills --skill <skill-name>
 
 ### Plugin marketplace
 
-Claude Code, Codex and Grok can install the whole collection at once as the `c4` plugin, from the `c4` marketplace in this repository:
+Claude Code, Codex and Grok can install the whole collection at once as the `c4` plugin, from the `c4` marketplace in this repository. In Claude Code the marketplace also offers [`mise-env`](./plugins/mise-env/skills/mise-env/) as a plugin of its own:
 
 | CLI | Install | Update |
 |-----|---------|--------|
-| Claude Code | `claude plugin marketplace add bolasblack/claude-skills`<br>`claude plugin install c4@c4` | `claude plugin marketplace update c4`<br>`claude plugin update c4@c4` |
+| Claude Code | `claude plugin marketplace add bolasblack/claude-skills`<br>`claude plugin install c4@c4`<br>`claude plugin install mise-env@c4` (optional) | `claude plugin marketplace update c4`<br>`claude plugin update c4@c4`<br>`claude plugin update mise-env@c4` |
 | Codex | `codex plugin marketplace add bolasblack/claude-skills`<br>`codex plugin add c4@c4` | `codex plugin marketplace upgrade c4` |
 | Grok | `grok plugin marketplace add bolasblack/claude-skills`<br>`grok plugin install c4 --trust` | `grok plugin update c4` (Grok also updates plugins at session start) |
 
 - Where the CLI prefixes plugin skills, invoke them with the plugin name: `/c4:guardrails` in Claude Code, `$c4:guardrails` in Codex. The bare name works when it is unique.
-- The plugin carries every public skill, agent and command, plus the hooks the skills ship. Codex has no plugin agents, so it gets each agent as a Codex-only skill of the same name that runs the agent in a subagent: `$c4:security-auditor`. Pi extensions are not in the plugin; install them with the [installer](#manual-installation).
+- The `c4` plugin carries every public skill, agent and command. Codex has no plugin agents, so it gets each agent as a Codex-only skill of the same name that runs the agent in a subagent: `$c4:security-auditor`. Pi extensions are not in the plugin; install them with the [installer](#manual-installation).
+- `mise-env` is a Claude Code hook plugin, `mise-env@c4`, and installs only as a plugin: the install script and `npx skills` do not carry it. A copy the install script placed earlier in a skills directory comes out with `./scripts/uninstall.sh --tools claude skills mise-env`.
 - Grok installs the plugin from the GitHub repository (its marketplace entry points at the repo URL), so in Grok the plugin follows what is pushed, never local edits. Claude Code and Codex read the marketplace's own copy.
 - Use one install method per machine. A skill or agent installed both as a plugin and by another method appears twice, and a skill's hooks run twice.
 
@@ -48,7 +49,7 @@ Claude Code, Codex and Grok can install the whole collection at once as the `c4`
 | [agent-session](./skills/agent-session/) | Relay another coding agent's reply, reconstruct a previous session, or find recurring work across session history |
 | [git-hook](./skills/git-hook/) | Adopt reusable Git hooks with a repo-owned Lefthook runner, Git-private binary, verified bootstrap, and fresh-clone setup path |
 | [dependency-safety-check](./skills/dependency-safety-check/) | Screen third-party dependencies for vulnerabilities and supply-chain risk with a bundled `check-deps.py` gate before installation |
-| [mise-env](./skills/mise-env/) | Claude Code hook plugin: each Bash command sees the mise environment of the directory it runs in, not the one the session or `claude --bg` daemon started in |
+| [mise-env](./plugins/mise-env/skills/mise-env/) | Claude Code plugin only (`mise-env@c4`, see [Plugin marketplace](#plugin-marketplace)): each Bash command sees the mise environment of the directory it runs in, not the one the session or `claude --bg` daemon started in |
 | [design-md](./skills/design-md/) | Create, update, validate, diff, or export DESIGN.md files following Google's [Stitch DESIGN.md spec](https://stitch.withgoogle.com/docs/design-md/overview) |
 | 🌐 [frontend-design](./skills/frontend-design/) | Create distinctive, production-grade frontend interfaces with high design quality |
 | 🌐 [caveman](./skills/caveman/) | Terse caveman voice: answer first, drop ceremony, keep every technical fact. Stays on until "stop caveman" |
@@ -135,17 +136,19 @@ cd ~/.c4-skills
 
 ```
 .
-├── .claude-plugin/       # Claude Code, and Codex for the marketplace
-│   ├── marketplace.json  # the c4 marketplace, with one plugin rooted at the repository
-│   └── plugin.json       # the c4 plugin: skills, agents, commands, hooks
-├── .grok-plugin/         # Grok
-│   ├── marketplace.json  # the c4 marketplace; its plugin entry points at the repo URL
-│   └── plugin.json       # the c4 plugin, with agents listed as folders
-├── .codex-plugin/        # Codex reads this plugin.json instead of .claude-plugin's
+├── .claude-plugin/
+│   └── marketplace.json  # the c4 marketplace for Claude Code: the c4 and mise-env plugins in plugins/
+├── plugins/              # Claude Code plugins
+│   ├── c4/               # the c4 plugin: its .claude-plugin/plugin.json, plus symlinks to skills/, agents/, commands/
+│   └── mise-env/         # the mise-env plugin: manifest, hooks/, scripts/, skills/mise-env/
+├── .agents/plugins/
+│   └── marketplace.json  # the c4 marketplace for Codex, with the c4 plugin rooted at the repository
+├── .codex-plugin/        # Codex's c4 plugin
 │   ├── plugin.json       # the c4 plugin: skills/ plus the agent shim skills
 │   └── skills/<agent>/   # one Codex-only skill per agent, running agents/<agent>/AGENT.md
-├── hooks/
-│   └── hooks.json        # the hooks the skills ship, for the c4 plugin
+├── .grok-plugin/         # Grok
+│   ├── marketplace.json  # the c4 marketplace; its plugin entry points at the repo URL
+│   └── plugin.json       # the c4 plugin, rooted at the repository, with agents listed as folders
 ├── docs/harness/         # codex.md, grok.md: map the Claude Code names in skills to each host
 ├── skills/
 │   ├── guardrails/
@@ -171,7 +174,7 @@ cd ~/.c4-skills
 └── _sunset/              # retired extensions, same layout; not installable
 ```
 
-Every skill and command is in the `c4` plugin automatically. A new agent needs three entries: its `AGENT.md` path in the `agents` list of `.claude-plugin/plugin.json`, its folder in the `agents` list of `.grok-plugin/plugin.json`, and a shim skill in `.codex-plugin/skills/<name>/` (copy an existing one and change the name and description; the `AGENT.md` stays the only copy of the agent's instructions). Keep the metadata of `.codex-plugin/plugin.json` (name, description, author, homepage, repository, keywords) in step with the other two manifests. A skill that ships a hook (`skills/<name>/hooks/hooks.json`) must also mirror it in the root `hooks/hooks.json`, with each path written as `${CLAUDE_PLUGIN_ROOT}/skills/<name>/...`. A skill or agent that uses a Claude Code name (a tool, path, environment variable, hook, invocation form or model that Codex or Grok lacks) carries the harness pointer line, copied word for word from an existing skill, directly under its H1 (an agent: under its frontmatter); a Claude Code name newly used by a skill or agent needs a row in both `docs/harness/codex.md` and `docs/harness/grok.md`.
+Every skill and command is in the `c4` plugin automatically: Claude Code reads them through the symlinks in `plugins/c4/`, which it follows locally and copies as real files when it installs from git, while Codex and Grok, which drop symlinks, read the repository root as the plugin. A new agent needs three entries: its `AGENT.md` path in the `agents` list of `plugins/c4/.claude-plugin/plugin.json`, its folder in the `agents` list of `.grok-plugin/plugin.json`, and a shim skill in `.codex-plugin/skills/<name>/` (copy an existing one and change the name and description; the `AGENT.md` stays the only copy of the agent's instructions). Keep the metadata of `.codex-plugin/plugin.json` (name, description, author, homepage, repository, keywords) in step with the other two c4 manifests, and the c4 entry of `.agents/plugins/marketplace.json` in step with the one in `.claude-plugin/marketplace.json`. A skill that needs a plugin hook ships as its own Claude Code plugin, as `mise-env` does: `plugins/<name>/` holds `.claude-plugin/plugin.json`, `hooks/hooks.json` and the hook's scripts, the skill sits in `plugins/<name>/skills/<name>/` with `metadata: {internal: "true"}` in its frontmatter so `npx skills` leaves it out, and `.claude-plugin/marketplace.json` lists the plugin. Never put a `.claude-plugin/` folder under `skills/`: the c4 plugin would then contain a second manifest, which claude.ai's marketplace sync rejects. A skill or agent that uses a Claude Code name (a tool, path, environment variable, hook, invocation form or model that Codex or Grok lacks) carries the harness pointer line, copied word for word from an existing skill, directly under its H1 (an agent: under its frontmatter); a Claude Code name newly used by a skill or agent needs a row in both `docs/harness/codex.md` and `docs/harness/grok.md`.
 
 ## Sunset
 

@@ -1,0 +1,15 @@
+{
+  "name": "mise-env",
+  "description": "Claude Code only: each Bash command sees the mise environment of the directory it runs in, through a SessionStart hook.",
+  "author": {
+    "name": "c4605"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/bolasblack/claude-skills/tree/master/plugins/mise-env",
+  "repository": "https://github.com/bolasblack/claude-skills",
+  "keywords": [
+    "mise",
+    "hooks",
+    "claude-code"
+  ]
+}
