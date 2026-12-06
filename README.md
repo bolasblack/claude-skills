@@ -77,12 +77,14 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 | Skill | Description |
 |-------|-------------|
 | 🌐 [code-design-modules](./skills/code-design/code-design-modules/) | Principle: deep-module design vocabulary (module, interface, depth, seam, adapter, leverage, locality) applied while writing or reviewing code, with guides to deepening shallow modules and designing an interface twice |
+| 🌐 [code-design-comments](./skills/code-design/code-design-comments/) | Judgment for code comments while writing or reviewing code: keep only license headers, foreign gotchas, tool-parsed directives, API docs and issue links; check claims against the code's history; encode constraints as types, tests, runtime checks or lints |
 
 ### code-sweep
 
 | Skill | Description |
 |-------|-------------|
 | 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `code-design-modules`, `grill-me` and `agent-centric` |
+| 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and offer encodings for claimed constraints |
 
 ## Agents
 
