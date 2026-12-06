@@ -87,6 +87,7 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 | 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `code-design-modules`, `grill-me` and `agent-centric` |
 | 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and offer encodings for claimed constraints |
 | 🌐 [code-sweep-prose](./skills/code-sweep/code-sweep-prose/) | Sweep a scope's agent instruction files claim by claim: encode enforceable rules as checks seen failing on a real violation, move hard rules to guardrails, delete dead prose, prune surviving judgment calls by blinded ablation, and report byte sizes |
+| [code-sweep](./skills/code-sweep/code-sweep/) | Run the comments, prose and module sweeps over one scope in order and get one combined result: what each pass changed, what is still open, and which deepening candidate to explore next |
 
 ## Agents
 
