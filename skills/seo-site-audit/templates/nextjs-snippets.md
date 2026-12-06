@@ -88,12 +88,15 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
 // Usage in page.tsx
 import { JsonLd } from '@/components/JsonLd'
 
-export default function Page() {
+export default async function GuidePage({ params }: { params: { slug: string } }) {
+  const guide = await getGuide(params.slug)
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Article Title',
-    // ... rest of schema
+    headline: guide.title,
+    datePublished: guide.publishedAt,
+    dateModified: guide.updatedAt,
+    // remaining fields: templates/schema-snippets.md, Article
   }
 
   return (

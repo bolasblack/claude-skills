@@ -43,5 +43,4 @@ seo-site-audit/
 
 ## Acknowledgments
 
-This skill was inspired by and incorporates ideas from:
-- [ramunasnognys/workflow-template/seo-specialist](https://github.com/ramunasnognys/workflow-template/tree/matt/improve-ui/.claude/skills/seo-specialist)
+Inspired by the `seo-specialist` skill in [ramunasnognys/workflow-template](https://github.com/ramunasnognys/workflow-template/tree/matt/improve-ui/.claude/skills/seo-specialist). No text or examples are taken from it; this skill's files are written for this repository.
