@@ -1,7 +1,8 @@
 #!/bin/sh
 # Syncs the skill group entries of the c4 plugin manifests, then fails the
-# commit when a manifest differs from what is staged. It never stages anything:
-# the committer reviews the change and stages it.
+# commit when a manifest differs from what is staged. The sync also fails when
+# two skills share a name. It never stages anything: the committer reviews the
+# change and stages it.
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 manifests=$(python3 -I scripts/sync-skill-groups.py) || exit 1

@@ -27,7 +27,7 @@ claude-extensions/
 │   └── pre-commit            # Keeps the manifests' skill group entries in sync
 ├── scripts/
 │   ├── install.sh            # Installation script
-│   └── sync-skill-groups.py  # Writes group folders into the c4 manifests
+│   └── sync-skill-groups.py  # Checks skill names, writes groups into the c4 manifests
 └── private/                  # (gitignored) author-private extensions;
                               # own git repo, same layout — see CLAUDE.md
 ```
@@ -157,6 +157,8 @@ Observe:
 #### Skill groups
 
 Related skills can share a group folder, `skills/<group>/<skill-name>/`. Every install is flat, so the skill's name must stay unique across the repository: give it the group name as its prefix (`<group>-<topic>`, or the bare group name).
+
+The sync script, which the pre-commit hook runs, checks this: when two skill folders under `skills/` and `private/skills/` share a name, it fails and names both paths. Sunset skills and the Codex shims in `.codex-plugin/skills/` are not installed, so they are not checked.
 
 To add a group:
 

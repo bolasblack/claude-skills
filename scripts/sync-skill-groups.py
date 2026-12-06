@@ -7,13 +7,19 @@ when the manifest lists its group, as "./skills/<group>/". Every other entry of
 the list is kept; a list that would hold only "./skills/", the default, is
 removed. Prints the path of each manifest it manages.
 
+Every install is flat, so it first checks that no two skills share a folder
+name across skills/ and private/skills/, and fails naming both paths when two do.
+
 In a git work tree the skills are read from the index, so the manifests match
 what the commit holds; outside one, or without git, from the working tree.
+private/ is its own repository, so it is read from its own index.
 """
 
 import json
+import os
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFESTS = [
@@ -84,8 +90,26 @@ def sync(path, groups):
         manifest.write_text(synced)
 
 
+def duplicate_names(dirs):
+    by_name = {}
+    for folder in dirs:
+        by_name.setdefault(folder.rsplit("/", 1)[1], []).append(folder)
+    return {name: paths for name, paths in sorted(by_name.items()) if len(paths) > 1}
+
+
 def main():
-    groups = group_entries(skill_dirs(ROOT))
+    public = skill_dirs(ROOT)
+    private = []
+    if (ROOT / "private").is_dir():
+        own_env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        private = [f"private/{folder}" for folder in skill_dirs(ROOT / "private", own_env)]
+    duplicates = duplicate_names(public + private)
+    if duplicates:
+        print("Skill names must be unique, because every install is flat:", file=sys.stderr)
+        for name, paths in duplicates.items():
+            print(f"  {name}: {' '.join(paths)}", file=sys.stderr)
+        sys.exit(1)
+    groups = group_entries(public)
     for path in MANIFESTS:
         sync(path, groups)
         print(path)

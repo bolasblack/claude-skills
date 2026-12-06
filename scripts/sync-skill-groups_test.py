@@ -46,8 +46,8 @@ class SyncSkillGroupsTest(unittest.TestCase):
             manifest.write_text(json.dumps(data, indent=2) + "\n")
         self.skill("flat")
 
-    def skill(self, relative):
-        folder = self.root / "skills" / relative
+    def skill(self, relative, root="skills"):
+        folder = self.root / root / relative
         folder.mkdir(parents=True)
         (folder / "SKILL.md").write_text("# Skill\n")
 
@@ -68,7 +68,7 @@ class SyncSkillGroupsTest(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-q", "-m", "init")
 
-    def run_sync(self, env=None):
+    def run_sync(self, env=None, expect=0):
         result = subprocess.run(
             [sys.executable, "-I", str(self.root / "scripts" / SCRIPT.name)],
             env=env or GIT_ENV,
@@ -76,8 +76,15 @@ class SyncSkillGroupsTest(unittest.TestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returncode, expect, result.stderr)
         return result
+
+    def assert_duplicate(self, *paths):
+        before = self.texts()
+        result = self.run_sync(expect=1)
+        for path in paths:
+            self.assertIn(path, result.stderr.split())
+        self.assertEqual(self.texts(), before)
 
     def skills_of(self, path):
         return json.loads((self.root / path).read_text()).get("skills")
@@ -95,8 +102,8 @@ class SyncSkillGroupsTest(unittest.TestCase):
         self.assertEqual(self.skills_of(GROK), ["./skills/", "./skills/grp/"])
 
     def test_lists_groups_in_sorted_order(self):
-        self.skill("zeta/one")
-        self.skill("alpha/one")
+        self.skill("zeta/zeta")
+        self.skill("alpha/alpha")
         self.run_sync()
         self.assertEqual(
             self.skills_of(CLAUDE), ["./skills/", "./skills/alpha/", "./skills/zeta/"]
@@ -172,6 +179,40 @@ class SyncSkillGroupsTest(unittest.TestCase):
         self.skill("grp/one")
         self.run_sync(env={**GIT_ENV, "PATH": ""})
         self.assertEqual(self.skills_of(CLAUDE), ["./skills/", "./skills/grp/"])
+
+    def test_fails_naming_both_paths_when_two_skills_share_a_name(self):
+        self.skill("grp/flat")
+        self.assert_duplicate("skills/flat", "skills/grp/flat")
+
+    def test_a_group_may_share_its_name_with_one_of_its_skills(self):
+        self.skill("same/same")
+        self.run_sync()
+
+    def test_fails_when_a_private_skill_shares_a_public_name(self):
+        self.skill("zz/flat", root="private/skills")
+        self.assert_duplicate("skills/flat", "private/skills/zz/flat")
+
+    def test_ignores_sunset_skills_and_codex_shims(self):
+        self.skill("flat", root="_sunset/skills")
+        self.skill("flat", root=".codex-plugin/skills")
+        self.run_sync()
+
+    def test_in_git_checks_only_the_staged_skills(self):
+        self.init_repo()
+        self.skill("grp/flat")
+        self.run_sync()
+        self.git("add", "skills/grp")
+        self.assert_duplicate("skills/flat", "skills/grp/flat")
+
+    def test_reads_a_private_repository_from_its_own_index(self):
+        (self.root / ".gitignore").write_text("private/\n")
+        self.init_repo()
+        self.skill("zz/flat", root="private/skills")
+        private = self.root / "private"
+        self.git("init", "-q", cwd=private)
+        self.run_sync()
+        self.git("add", "skills", cwd=private)
+        self.assert_duplicate("skills/flat", "private/skills/zz/flat")
 
     def test_prints_the_manifests_it_manages(self):
         result = self.run_sync()

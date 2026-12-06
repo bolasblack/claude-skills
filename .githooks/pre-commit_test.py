@@ -109,6 +109,14 @@ class PreCommitHookTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("./skills/grp/", self.git("show", f"HEAD:{CLAUDE}").stdout)
 
+    def test_fails_naming_both_paths_when_two_skills_share_a_name(self):
+        self.skill("zz/flat")
+        self.git("add", "skills")
+        result = self.git("commit", "-m", "add a duplicate")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("skills/flat", result.stderr.split())
+        self.assertIn("skills/zz/flat", result.stderr.split())
+
     def test_fails_when_a_synced_manifest_change_is_left_unstaged(self):
         self.skill("grp/one")
         self.git("add", "skills")
