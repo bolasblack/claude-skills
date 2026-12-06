@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06
+
+### Ship the upstream license
+
+- **Changed:** Add the upstream MIT license and copyright notice in `LICENSE`. The README's Source section pins the upstream files to `3cca18b` and states what this version changes.
+- **Why:** AGD-008 requires an import to keep its upstream license and notice in the extension directory. The skill was adapted from Matt Pocock's MIT-licensed skills repository without them.
+
 ## 2026-09-07
 
 ### Clarify the self-contained interview workflow

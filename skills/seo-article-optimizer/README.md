@@ -40,7 +40,10 @@ seo-article-optimizer/
     └── snippet-blocks.md                 # Featured snippet templates
 ```
 
-## Acknowledgments
+## Source
 
-This skill was inspired by and incorporates ideas from:
-- [OneWave-AI/claude-skills/seo-optimizer](https://github.com/OneWave-AI/claude-skills/tree/main/seo-optimizer)
+Adapted from OneWave AI's [`seo-optimizer`](https://github.com/OneWave-AI/claude-skills/tree/14b7f5bdba76e1e2416fa86ccf8a7a8ea5592395/seo-optimizer) (`seo-optimizer/SKILL.md` at `14b7f5b`, the only upstream version of that skill when this one was written on 2025-12-30).
+
+Upstream is a single `SKILL.md` for optimizing any content. This version rewrites it for one article or landing page and keeps its analysis areas (keywords, structure, readability, meta tags, internal links, featured snippets, a 100-point report). It adds required inputs, a weighted scoring model, E-E-A-T signals, an optimized draft and ready-to-paste publishing assets, and moves the workflow, reference rules and report, checklist and snippet templates into their own files.
+
+The upstream MIT license and copyright notice are included in [LICENSE](LICENSE).
