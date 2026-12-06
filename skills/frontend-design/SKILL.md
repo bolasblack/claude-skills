@@ -1,8 +1,11 @@
 ---
 name: frontend-design
 description: Create distinctive, production-grade frontend interfaces with high design quality. Use when building web components, pages, artifacts, posters, or applications (examples include websites, landing pages, dashboards, React components, HTML/CSS layouts, or when styling/beautifying any web UI). Generates creative, polished code and UI design that avoids generic AI aesthetics.
+license: Complete terms in LICENSE.txt
 allowed-tools: Read, Write, Edit, Glob, Grep, WebFetch
 ---
+
+<!-- Modified from Anthropic's frontend-design skill (anthropics/skills, Apache-2.0). See README.md for attribution and CHANGELOG.md for local changes. -->
 
 This skill guides creation of distinctive, production-grade frontend interfaces that avoid generic "AI slop" aesthetics. Implement real working code with exceptional attention to aesthetic details and creative choices.
 
@@ -48,41 +51,39 @@ Build creatively on the user's intent, and make unexpected choices that feel gen
 
 ## Communicating with Users
 
-### Layout: Use ASCII Wireframes
+### Sketch layouts as plain-text wireframes
 
-When discussing layout, present structure as ASCII diagrams:
-
-```
-┌─────────────────────────────────────┐
-│ ☰  HEADER                       +   │
-├─────────────────────────────────────┤
-│                                     │
-│   ┌─────────────────────────────┐   │
-│   │     Content Area            │   │
-│   └─────────────────────────────┘   │
-│                                     │
-├─────────────────────────────────────┤
-│   [Input Field]            [Send]   │
-└─────────────────────────────────────┘
-```
-
-### Animation: Use Micro-Syntax
-
-When discussing animations, use concise notation:
+Whenever you propose or discuss a layout, draw it as a plain-text wireframe in the reply before writing code. Name each region by its role, keep proportions roughly true, and add a separate sketch or a one-line note for each breakpoint where the arrangement changes:
 
 ```
-element: duration easing [properties] modifiers
-
-Examples:
-  fadeIn:   400ms ease-out [Y+20→0, α0→1]
-  bounce:   600ms bounce [S0.9→1.1→1]
-  hover:    200ms [S1→1.05, shadow↑]
-  shake:    400ms [X±5] error
-  typing:   1400ms ∞ [α0.4→1] stagger+200ms
-  slide:    350ms ease-out [X-100%→0]
++--------------------------------------------------------+
+| LOGO       Shop    Journal    Visit           [Cart 2] |
++---------------------------------+----------------------+
+|                                 |  Ethiopia Guji       |
+|          product photo          |  $18.50 / 250 g      |
+|            (sticky)             |  (o) whole bean      |
+|                                 |  ( ) ground          |
+|                                 |  [  Add to cart  ]   |
++---------------------------------+----------------------+
+|  Tasting notes  |  Brew guide  |  Reviews (212)        |
++--------------------------------------------------------+
+Below 640px: photo, then purchase panel, then the three tabs as an accordion.
 ```
 
-Notation: `Y` = translateY, `X` = translateX, `S` = scale, `α` = opacity, `R` = rotate, `∞` = infinite, `↑↗` = increase
+### Write each animation as one line
+
+Whenever you propose or discuss motion, give each animation one line with four columns: the element, what starts it, what changes from which value to which, and the timing.
+
+```
+element          trigger     change                                timing
+hero-title       load        opacity 0 > 1, translateY 24px > 0    480ms ease-out
+nav-link::after  hover       scaleX 0 > 1                          160ms ease-in-out
+cart-badge       update      scale 1 > 1.25 > 1                    240ms ease-out
+review-card      scroll-in   opacity 0 > 1                         300ms ease-out, stagger 50ms
+toast            dismiss     translateX 0 > 110%                   200ms ease-in
+```
+
+Use CSS property and transform-function names, and `>` between keyframe values. After the easing, add `delay`, `stagger` or `repeat N` / `repeat infinite` when they apply. Each line then maps directly onto a CSS rule or a Motion `animate` call.
 
 ## Implementation
 
