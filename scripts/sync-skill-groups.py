@@ -6,10 +6,14 @@ own and holds at least one skill folder. Claude Code loads a nested skill only
 when the manifest lists its group, as "./skills/<group>/". Every other entry of
 the list is kept; a list that would hold only "./skills/", the default, is
 removed. Prints the path of each manifest it manages.
+
+In a git work tree the skills are read from the index, so the manifests match
+what the commit holds; outside one, or without git, from the working tree.
 """
 
 import json
 from pathlib import Path
+import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFESTS = [
@@ -24,14 +28,45 @@ def is_group_entry(entry):
     return len(parts) == 3 and parts[:2] == [".", "skills"]
 
 
-def group_entries():
-    return [
-        f"./skills/{folder.name}/"
-        for folder in sorted((ROOT / "skills").iterdir())
-        if folder.is_dir()
-        and not (folder / "SKILL.md").exists()
-        and any((child / "SKILL.md").is_file() for child in folder.iterdir())
-    ]
+def indexed_paths(root, env=None):
+    """Paths under root/skills in the index, or None unless root is the top of a git work tree."""
+    try:
+        top = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, env=env, check=False,
+        )
+        if top.returncode != 0 or Path(top.stdout.strip()).resolve() != root.resolve():
+            return None
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--", "skills"],
+            capture_output=True, text=True, env=env, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return listed.stdout.split("\0")
+
+
+def skill_dirs(root, env=None):
+    """The skill folders under root/skills, relative to root: flat ones, and those one level down in a group folder."""
+    paths = indexed_paths(root, env)
+    if paths is None:
+        paths = [
+            found.relative_to(root).as_posix()
+            for pattern in ("skills/*/SKILL.md", "skills/*/*/SKILL.md")
+            for found in root.glob(pattern)
+            if found.is_file()
+        ]
+    folders = {path.rsplit("/", 1)[0] for path in paths if path.endswith("/SKILL.md")}
+    flat = {folder for folder in folders if folder.count("/") == 1}
+    grouped = {
+        folder for folder in folders
+        if folder.count("/") == 2 and folder.rsplit("/", 1)[0] not in flat
+    }
+    return sorted(flat | grouped)
+
+
+def group_entries(dirs):
+    return sorted({f"./skills/{folder.split('/')[1]}/" for folder in dirs if folder.count("/") == 2})
 
 
 def sync(path, groups):
@@ -50,7 +85,7 @@ def sync(path, groups):
 
 
 def main():
-    groups = group_entries()
+    groups = group_entries(skill_dirs(ROOT))
     for path in MANIFESTS:
         sync(path, groups)
         print(path)

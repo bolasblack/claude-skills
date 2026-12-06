@@ -91,6 +91,24 @@ class PreCommitHookTest(unittest.TestCase):
         result = self.git("commit", "-m", "add a group")
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_passes_when_a_new_group_is_only_on_disk(self):
+        self.skill("grp/one")
+        self.skill("another")
+        self.git("add", "skills/another")
+        result = self.git("commit", "-m", "add a flat skill")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("./skills/grp/", (self.root / CLAUDE).read_text())
+
+    def test_keeps_a_staged_group_whose_files_were_deleted_on_disk(self):
+        self.skill("grp/one")
+        self.git("add", "skills")
+        self.git("commit", "-m", "add a group")
+        self.git("add", *MANIFESTS)
+        shutil.rmtree(self.root / "skills" / "grp")
+        result = self.git("commit", "-m", "add a group")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("./skills/grp/", self.git("show", f"HEAD:{CLAUDE}").stdout)
+
     def test_fails_when_a_synced_manifest_change_is_left_unstaged(self):
         self.skill("grp/one")
         self.git("add", "skills")

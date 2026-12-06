@@ -2,6 +2,7 @@
 """Black-box tests for sync-skill-groups.py on temporary repository trees."""
 
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,6 +20,16 @@ MANIFESTS = {
     CLAUDE: {"name": "c4", "license": "MIT", "agents": ["./agents/a/AGENT.md"]},
     CODEX: {"name": "c4", "license": "MIT", "skills": ["./skills/", "./.codex-plugin/skills/"]},
     GROK: {"name": "c4", "license": "MIT", "agents": ["./agents/a"]},
+}
+# Drop inherited GIT_* variables so a temporary repository never resolves to another one.
+GIT_ENV = {
+    **{key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_AUTHOR_NAME": "test",
+    "GIT_AUTHOR_EMAIL": "test@example.com",
+    "GIT_COMMITTER_NAME": "test",
+    "GIT_COMMITTER_EMAIL": "test@example.com",
 }
 
 
@@ -40,9 +51,27 @@ class SyncSkillGroupsTest(unittest.TestCase):
         folder.mkdir(parents=True)
         (folder / "SKILL.md").write_text("# Skill\n")
 
-    def run_sync(self):
+    def git(self, *args, cwd=None):
+        result = subprocess.run(
+            ["git", "-c", "commit.gpgsign=false", *args],
+            cwd=cwd or self.root,
+            env=GIT_ENV,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def init_repo(self):
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "init")
+
+    def run_sync(self, env=None):
         result = subprocess.run(
             [sys.executable, "-I", str(self.root / "scripts" / SCRIPT.name)],
+            env=env or GIT_ENV,
             capture_output=True,
             text=True,
             check=False,
@@ -121,6 +150,28 @@ class SyncSkillGroupsTest(unittest.TestCase):
             "  ]\n"
             "}\n",
         )
+
+    def test_in_git_lists_a_staged_group_and_not_one_only_on_disk(self):
+        self.init_repo()
+        self.skill("staged/one")
+        self.git("add", "skills/staged")
+        self.skill("unstaged/one")
+        self.run_sync()
+        self.assertEqual(self.skills_of(CLAUDE), ["./skills/", "./skills/staged/"])
+
+    def test_in_git_lists_a_staged_group_deleted_on_disk(self):
+        self.init_repo()
+        self.skill("grp/one")
+        self.git("add", "skills/grp")
+        shutil.rmtree(self.root / "skills" / "grp")
+        self.run_sync()
+        self.assertEqual(self.skills_of(CLAUDE), ["./skills/", "./skills/grp/"])
+
+    def test_reads_the_working_tree_when_git_is_missing(self):
+        self.init_repo()
+        self.skill("grp/one")
+        self.run_sync(env={**GIT_ENV, "PATH": ""})
+        self.assertEqual(self.skills_of(CLAUDE), ["./skills/", "./skills/grp/"])
 
     def test_prints_the_manifests_it_manages(self):
         result = self.run_sync()

@@ -40,7 +40,7 @@ Enable the versioned git hooks once per clone:
 git config core.hooksPath .githooks
 ```
 
-The pre-commit hook runs `scripts/sync-skill-groups.py`, which writes each group folder into the `skills` list of the three c4 manifests. When a manifest then differs from what is staged, the commit stops and names the manifest. The hook never stages anything: review the change with `git diff`, stage it, and commit again.
+The pre-commit hook runs `scripts/sync-skill-groups.py`, which writes each group folder into the `skills` list of the three c4 manifests. It reads the skills from the index, so a group folder left unstaged stays out of the manifests. When a manifest then differs from what is staged, the commit stops and names the manifest. The hook never stages anything: review the change with `git diff`, stage it, and commit again.
 
 ---
 
