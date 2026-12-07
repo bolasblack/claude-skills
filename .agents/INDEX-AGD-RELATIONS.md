@@ -13,3 +13,4 @@ decisions/AGD-011_skill-group-folders.md -(u)-> decisions/AGD-010_claude-plugins
 decisions/AGD-012_skill-sync-reads-index-and-checks-names.md -(u)-> decisions/AGD-011_skill-group-folders.md
 decisions/AGD-013_principles-load-through-a-router.md -(u)-> decisions/AGD-011_skill-group-folders.md
 decisions/AGD-014_sweeps-commit-on-a-run-branch-without-asking.md -(r)-> decisions/AGD-013_principles-load-through-a-router.md
+decisions/AGD-015_router-prints-each-principles-description.md -(u)-> decisions/AGD-013_principles-load-through-a-router.md

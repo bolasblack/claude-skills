@@ -92,6 +92,41 @@ class PrincipleTest(unittest.TestCase):
         self.assertNotIn("description:", out)
         self.assertNotIn("disable-model-invocation", out)
 
+    def test_description_prints_on_the_line_under_the_header(self):
+        self.sibling("prove-it-works", description="Apply before declaring done. Verify the real artifact.", body="# Prove It Works")
+
+        code, out = self.run_script("prove-it-works")
+
+        self.assertEqual(0, code, out)
+        lines = out.splitlines()
+        self.assertIn("c4-principle-prove-it-works", lines[0])
+        self.assertEqual("Apply before declaring done. Verify the real artifact.", lines[1])
+        self.assertEqual("", lines[2])
+        self.assertEqual("# Prove It Works", lines[3])
+
+    def test_each_principle_in_one_call_has_its_own_description_under_its_header(self):
+        self.sibling("fix-root-causes", description="Apply when debugging.", body="# Fix Root Causes")
+        self.sibling("attack-the-premise", description="Apply when fixes keep failing.", body="# Attack the Premise")
+
+        code, out = self.run_with_arguments("attack-the-premise fix-root-causes")
+
+        self.assertEqual(0, code, out)
+        lines = out.splitlines()
+        premise = next(i for i, line in enumerate(lines) if "c4-principle-attack-the-premise" in line)
+        roots = next(i for i, line in enumerate(lines) if "c4-principle-fix-root-causes" in line)
+        self.assertEqual("Apply when fixes keep failing.", lines[premise + 1])
+        self.assertEqual("Apply when debugging.", lines[roots + 1])
+
+    def test_principle_without_description_prints_no_description_line(self):
+        folder = self.group / "c4-principle-bare"
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text("---\nname: c4-principle-bare\n---\n\n# Bare\n")
+
+        code, out = self.run_script("bare")
+
+        self.assertEqual(0, code, out)
+        self.assertEqual(["", "# Bare"], out.splitlines()[1:3])
+
     def test_quoted_phrase_is_one_name(self):
         self.sibling("design-deep-modules", body="# Deep modules")
 

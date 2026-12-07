@@ -13,7 +13,8 @@ A name may be a phrase or kebab case, with or without the `c4-principle-`
 prefix; names keep their order and later duplicates are dropped.
 
 For each name found, prints a header line naming the principle and its folder,
-then the body of its SKILL.md without frontmatter. Then, for each name not
+then its frontmatter description on the next line, then the body of its
+SKILL.md without frontmatter. Then, for each name not
 found, one line saying so, followed once by the list of principles present;
 exits 1 when any name is missing, else 0. With no name, lists the principles
 present, one per line with its description.
@@ -173,9 +174,16 @@ def split_frontmatter(text):
     return "", text
 
 
-def description(folder):
+def read_skill(folder):
     with open(os.path.join(folder, "SKILL.md"), encoding="utf-8") as handle:
-        frontmatter, _body = split_frontmatter(handle.read())
+        return split_frontmatter(handle.read())
+
+
+def description(folder):
+    return description_in(read_skill(folder)[0])
+
+
+def description_in(frontmatter):
     for line in frontmatter.splitlines():
         if line.startswith("description:"):
             value = line[len("description:"):].strip()
@@ -228,10 +236,12 @@ def read_names(argv):
 
 
 def print_principle(name, folder):
-    with open(os.path.join(folder, "SKILL.md"), encoding="utf-8") as handle:
-        _frontmatter, body = split_frontmatter(handle.read())
+    frontmatter, body = read_skill(folder)
     body = body.lstrip("\n")
     print(f"=== {PREFIX}{name} (relative links resolve against {folder}) ===")
+    when = description_in(frontmatter)
+    if when:
+        print(when)
     print()
     print(body, end="" if body.endswith("\n") else "\n")
 

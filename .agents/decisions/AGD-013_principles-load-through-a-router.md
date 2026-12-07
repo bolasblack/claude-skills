@@ -1,8 +1,9 @@
 ---
-title: "Principles are hidden skills that load through the c4-principle router"
+title: Principles are hidden skills that load through the c4-principle router
 description: "skills/c4-principle/ holds one visible router, c4-principle, and hidden c4-principle-<name> principles; a script beside the router resolves one or more principles by name in one call and lists the installed ones; actions load principles only through the router, and need only the router and their own principle."
 tags: global
 updates: AGD-011
+updated_by: AGD-015
 ---
 
 ## Context

@@ -19,7 +19,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/principle.py" <<'ARGS'
 ARGS
 ```
 
-It prints each principle under a header line that names it and its folder. Follow every printed principle for the rest of the task, and resolve its relative links against the folder in its header.
+It prints each principle under a header line that names it and its folder, followed by the principle's description, which says when it applies. Follow every printed principle for the rest of the task, and resolve its relative links against the folder in its header.
 
 ## With no name
 

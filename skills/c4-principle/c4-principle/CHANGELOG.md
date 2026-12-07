@@ -2,6 +2,11 @@
 
 ## 2026-12-07
 
+### Print each principle's description under its header
+
+- **Changed:** `scripts/principle.py` prints a loaded principle's frontmatter description on the line under its `===` header, before the body; a principle with no description gets no such line. The router's `SKILL.md` says so.
+- **Why:** The script prints bodies without frontmatter, and pstack's principles often keep their trigger and a summary of the rule only in the description (`encode-lessons-in-structure` says when it applies nowhere else), so a loaded principle lost them. AGD-015 records this.
+
 ### Widen the router beyond code
 
 - **Changed:** The description reads "Load the principles that bear on the work. Use while writing, reviewing or debugging code, planning or verifying work, weighing product tradeoffs, or for /c4-principle <names>." With no name given, the model picks the principles that bear on the work at hand rather than the code at hand. The README lists the 18 principles imported from pstack beside the first four.
