@@ -12,3 +12,4 @@ decisions/AGD-010_claude-plugins-directory.md -(u)-> decisions/AGD-009_mit-repos
 decisions/AGD-011_skill-group-folders.md -(u)-> decisions/AGD-010_claude-plugins-directory.md
 decisions/AGD-012_skill-sync-reads-index-and-checks-names.md -(u)-> decisions/AGD-011_skill-group-folders.md
 decisions/AGD-013_principles-load-through-a-router.md -(u)-> decisions/AGD-011_skill-group-folders.md
+decisions/AGD-014_sweeps-commit-on-a-run-branch-without-asking.md -(r)-> decisions/AGD-013_principles-load-through-a-router.md

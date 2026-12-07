@@ -16,3 +16,4 @@ decisions/AGD-010_claude-plugins-directory.md: #global
 decisions/AGD-011_skill-group-folders.md: #global
 decisions/AGD-012_skill-sync-reads-index-and-checks-names.md: #global
 decisions/AGD-013_principles-load-through-a-router.md: #global
+decisions/AGD-014_sweeps-commit-on-a-run-branch-without-asking.md: #global
