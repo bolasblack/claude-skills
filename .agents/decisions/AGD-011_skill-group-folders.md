@@ -3,7 +3,7 @@ title: Skills may sit one level down in group folders, listed in the c4 manifest
 description: "skills/<group>/<name>/ groups related skills under prefixed names; scripts/sync-skill-groups.py writes each group into the three c4 manifests, and a versioned pre-commit hook checks the result but never stages it."
 tags: global
 updates: AGD-010
-updated_by: AGD-012
+updated_by: AGD-012, AGD-013
 ---
 
 ## Context

@@ -15,7 +15,7 @@ Grok gives a session either snake_case tools or Cursor-style tools. The tables n
 | `Edit` | `search_replace` [`StrReplace`] |
 | `Write` | `write` [`Write`] |
 | `WebFetch` | `web_fetch` [`WebFetch`] |
-| Invoke a skill by name (the `Skill` tool) | There is no skill tool. Read that skill's `SKILL.md` in full, at the absolute path the Available Skills list gives, and follow it. |
+| Invoke a skill by name (the `Skill` tool) | There is no skill tool. Read that skill's `SKILL.md` in full, at the absolute path the Available Skills list gives, and follow it. When the step passes an argument to the skill, read it as the input that skill's text refers to, such as the principle name for `c4-principle`. |
 | `allowed-tools` in a skill's frontmatter, `tools` in an agent's | Map each tool name with this table. |
 
 ## Subagents
@@ -37,7 +37,7 @@ Grok gives a session either snake_case tools or Cursor-style tools. The tables n
 
 | Claude Code | Grok |
 | --- | --- |
-| `/<name>`, `/c4:<name>` | `/<name>`. Grok shows `/c4:<name>` only when the name collides with another skill or a built-in command. |
+| `/<name>`, `/c4:<name>`, with any arguments after the name | `/<name>`, with the same arguments after it. Grok shows `/c4:<name>` only when the name collides with another skill or a built-in command. |
 | `.claude/skills/`, `~/.claude/skills/` | Keep them: Grok reads both, beside `.grok/skills/` and `.agents/skills/`. A project's skills load once the folder is trusted. |
 
 ## Paths and config

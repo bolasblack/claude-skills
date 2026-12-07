@@ -11,3 +11,4 @@ decisions/AGD-009_mit-repository-license.md -(u)-> decisions/AGD-008_repository-
 decisions/AGD-010_claude-plugins-directory.md -(u)-> decisions/AGD-009_mit-repository-license.md
 decisions/AGD-011_skill-group-folders.md -(u)-> decisions/AGD-010_claude-plugins-directory.md
 decisions/AGD-012_skill-sync-reads-index-and-checks-names.md -(u)-> decisions/AGD-011_skill-group-folders.md
+decisions/AGD-013_principles-load-through-a-router.md -(u)-> decisions/AGD-011_skill-group-folders.md

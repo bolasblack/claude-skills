@@ -167,6 +167,35 @@ To add a group:
 3. Run `python3 scripts/sync-skill-groups.py`, or commit and let the hook run it, then stage the manifest changes.
 4. In `README.md`, add a `### <group>` section under Skills with its own table, one row per skill in the group.
 
+#### Principles
+
+A principle is a hidden skill that the `c4-principle` router loads by name ([AGD-013](.agents/decisions/AGD-013_principles-load-through-a-router.md)). To add one:
+
+1. Create `skills/c4-principle/c4-principle-<name>/SKILL.md`. `<name>` is lowercase kebab case; the router also accepts it as words (`/c4-principle fix root causes`).
+2. Hide it from the model in both places:
+   - in the `SKILL.md` frontmatter, `disable-model-invocation: true` (Claude Code and Grok);
+   - in `agents/openai.yaml`, beside `interface`:
+     ```yaml
+     policy:
+       allow_implicit_invocation: false
+     ```
+     (Codex).
+   The user can still type `/c4-principle-<name>` (Codex: `$c4-principle-<name>`).
+3. Add a row to the `### c4-principle` table in `README.md`.
+
+The router and the other principles need no edit: the router finds its sibling folders when it runs, so the new principle appears in `/c4-principle` with no name given.
+
+A skill that uses a principle loads it through the router (the `Skill` tool on `c4-principle`, with the principle's name as the argument), never by the principle's own name. Its README has two sections:
+
+- **Needs**: the router and the principle; without either, the skill stops and says which one is missing.
+- **Works better with**: every other skill it uses. Each is optional: when one is not installed, the skill goes on and says in its result what it skipped.
+
+Test the router's script after changing it:
+
+```bash
+python3 -I skills/c4-principle/c4-principle/scripts/principle_test.py
+```
+
 ### Commands
 
 1. Create directory: `commands/<command-name>/`

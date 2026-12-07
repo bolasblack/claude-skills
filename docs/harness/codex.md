@@ -10,7 +10,7 @@ c4 skills use Claude Code names. In Codex, read this file once per session, then
 | `Bash` | `exec_command`. |
 | `Edit`, `Write` | `apply_patch`. |
 | `WebFetch` | None: fetch with `curl` through `exec_command`. The sandbox blocks the network by default, so ask for escalation. |
-| Invoke a skill by name (the `Skill` tool) | There is no skill tool. Read that skill's `SKILL.md` in full through the shell, at the path the skill catalog gives, and follow it. |
+| Invoke a skill by name (the `Skill` tool) | There is no skill tool. Read that skill's `SKILL.md` in full through the shell, at the path the skill catalog gives, and follow it. When the step passes an argument to the skill, read it as the input that skill's text refers to, such as the principle name for `c4-principle`. |
 | `allowed-tools` in a skill's frontmatter, `tools` in an agent's | Codex ignores both. Read them as the kinds of tools the skill or agent expects, mapped with this table. |
 
 ## Subagents
@@ -35,7 +35,7 @@ Codex spawns a subagent only when a skill or the user asks for one; a skill step
 
 | Claude Code | Codex |
 | --- | --- |
-| `/<name>`, `/c4:<name>` | `$<name>`, `$c4:<name>`. `/skills` lists the skills. |
+| `/<name>`, `/c4:<name>`, with any arguments after the name | `$<name>`, `$c4:<name>`, with the same arguments after it. `/skills` lists the skills. |
 | `.claude/skills/` | `.agents/skills/`, read from the working directory up to the repository root. |
 | `~/.claude/skills/` | `~/.agents/skills/`. |
 

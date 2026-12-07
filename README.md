@@ -72,21 +72,25 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 | [mcp-grep](./skills/mcp-grep/) | Search GitHub repositories for real-world code examples using grep.app |
 | [playwright](./skills/playwright/) | Complete browser automation with Playwright. Auto-detects dev servers, writes test scripts, takes screenshots, validates web functionality |
 
-### code-design
+### c4-principle
+
+Install `c4-principle` and the principles you want. In Claude Code, Codex and Grok only the router is in the model's skill list; it lists the installed principles and loads one by name. The principles stay hidden: they load through the router, or when you type `/c4-principle-<name>`.
 
 | Skill | Description |
 |-------|-------------|
-| 🌐 [code-design-modules](./skills/code-design/code-design-modules/) | Principle: deep-module design vocabulary (module, interface, depth, seam, adapter, leverage, locality) applied while writing or reviewing code, with guides to deepening shallow modules and designing an interface twice |
-| 🌐 [code-design-comments](./skills/code-design/code-design-comments/) | Judgment for code comments while writing or reviewing code: keep only license headers, foreign gotchas, tool-parsed directives, API docs and issue links; check claims against the code's history; encode constraints as types, tests, runtime checks or lints |
-| 🌐 [code-design-prose](./skills/code-design/code-design-prose/) | Principle for agent-facing instructions (skills, CLAUDE.md, AGENTS.md, rules, prompts): a rule a check can enforce becomes that check, a hard rule no check can catch becomes a guardrail in repos that use them, prose that restates code or checks goes, only judgment calls stay as text |
+| [c4-principle](./skills/c4-principle/c4-principle/) | Router for coding principles while writing, reviewing or debugging code: `/c4-principle <name>` loads one installed principle, `/c4-principle` lists them |
+| 🌐 [c4-principle-design-deep-modules](./skills/c4-principle/c4-principle-design-deep-modules/) | Hidden principle: deep-module design vocabulary (module, interface, depth, seam, adapter, leverage, locality) applied while writing or reviewing code, with guides to deepening shallow modules and designing an interface twice |
+| 🌐 [c4-principle-minimize-comments](./skills/c4-principle/c4-principle-minimize-comments/) | Hidden principle for code comments while writing or reviewing code: keep only license headers, foreign gotchas, tool-parsed directives, API docs and issue links; check claims against the code's history; encode constraints as types, tests, runtime checks or lints |
+| 🌐 [c4-principle-minimize-prose](./skills/c4-principle/c4-principle-minimize-prose/) | Hidden principle for agent-facing instructions (skills, CLAUDE.md, AGENTS.md, rules, prompts): a rule a check can enforce becomes that check, a hard rule no check can catch becomes a guardrail in repos that use them, prose that restates code or checks goes, only judgment calls stay as text |
+| 🌐 [c4-principle-fix-root-causes](./skills/c4-principle/c4-principle-fix-root-causes/) | Hidden principle for debugging: trace each symptom back to the first place the system went wrong and fix it there; a guard is a fix only when the state it handles is legitimate |
 
 ### code-sweep
 
 | Skill | Description |
 |-------|-------------|
-| 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `code-design-modules`, `grill-me` and `agent-centric` |
-| 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and offer encodings for claimed constraints |
-| 🌐 [code-sweep-prose](./skills/code-sweep/code-sweep-prose/) | Sweep a scope's agent instruction files claim by claim: encode enforceable rules as checks seen failing on a real violation, move hard rules to guardrails, delete dead prose, prune surviving judgment calls by blinded ablation, and report byte sizes |
+| 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `c4-principle` (design deep modules), and `grill-me` and `agent-centric` when installed |
+| 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and offer encodings for claimed constraints. Uses `c4-principle` (minimize comments) |
+| 🌐 [code-sweep-prose](./skills/code-sweep/code-sweep-prose/) | Sweep a scope's agent instruction files claim by claim: encode enforceable rules as checks seen failing on a real violation, move hard rules to guardrails, delete dead prose, prune surviving judgment calls by blinded ablation, and report byte sizes. Uses `c4-principle` (minimize prose) |
 | [code-sweep](./skills/code-sweep/code-sweep/) | Run the comments, prose and module sweeps over one scope in order and get one combined result: what each pass changed, what is still open, and which deepening candidate to explore next |
 
 ## Agents
