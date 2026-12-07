@@ -100,7 +100,7 @@ Install `c4-principle` and the principles you want. In Claude Code, Codex and Gr
 | 🌐 [c4-principle-sequence-verifiable-units](./skills/c4-principle/c4-principle-sequence-verifiable-units/) | Hidden principle: break multi-step work and stacked commits into small units that each end in a checked state, in an order that proves itself |
 | 🌐 [c4-principle-subtract-before-you-add](./skills/c4-principle/c4-principle-subtract-before-you-add/) | Hidden principle: remove dead code, speculative guards and stub references first, then build on the simpler base |
 | 🌐 [c4-principle-test-behavior-not-implementation](./skills/c4-principle/c4-principle-test-behavior-not-implementation/) | Hidden principle: assert what the code's users can observe, so a test fails when behavior breaks and survives internal changes |
-| 🌐 [c4-principle-type-system-discipline](./skills/c4-principle/c4-principle-type-system-discipline/) | Hidden principle: brand semantic primitives, parse external data at the boundary and derive types from authoritative schemas |
+| 🌐 [c4-principle-type-system-discipline](./skills/c4-principle/c4-principle-type-system-discipline/) | Hidden principle: make illegal states unrepresentable, brand semantic primitives, parse external data at the boundary, refuse to lie to the compiler, exhaust variants and derive types from authoritative schemas; imported from before upstream cut five of its eight rules |
 
 ### code-sweep
 
