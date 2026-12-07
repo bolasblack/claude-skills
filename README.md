@@ -89,9 +89,9 @@ Install `c4-principle` and the principles you want. In Claude Code, Codex and Gr
 | Skill | Description |
 |-------|-------------|
 | 🌐 [code-sweep-modules](./skills/code-sweep/code-sweep-modules/) | Sweep a codebase for deepening opportunities, present them as a visual HTML report, then grill through the one you pick, offering to record a load-bearing rejection as an AGD. Uses `c4-principle` (design deep modules), and `grill-me` and `agent-centric` when installed |
-| 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and offer encodings for claimed constraints. Uses `c4-principle` (minimize comments) |
-| 🌐 [code-sweep-prose](./skills/code-sweep/code-sweep-prose/) | Sweep a scope's agent instruction files claim by claim: encode enforceable rules as checks seen failing on a real violation, move hard rules to guardrails, delete dead prose, prune surviving judgment calls by blinded ablation, and report byte sizes. Uses `c4-principle` (minimize prose) |
-| [code-sweep](./skills/code-sweep/code-sweep/) | Run the comments, prose and module sweeps over one scope in order and get one combined result: what each pass changed, what is still open, and which deepening candidate to explore next |
+| 🌐 [code-sweep-comments](./skills/code-sweep/code-sweep-comments/) | Sweep comments out of a diff or files with a fresh subagent, revert only its edits when its report fails review, fix the code it flags, and encode claimed constraints as checks, each change a commit on a new branch you review afterwards. Uses `c4-principle` (minimize comments) |
+| 🌐 [code-sweep-prose](./skills/code-sweep/code-sweep-prose/) | Sweep a scope's agent instruction files claim by claim: encode enforceable rules as checks seen failing on a real violation, move hard rules to guardrails, delete dead prose, prune surviving judgment calls by a blinded ablation you approve, and report byte sizes, each edit a commit on a new branch you review afterwards. Uses `c4-principle` (minimize prose) |
+| [code-sweep](./skills/code-sweep/code-sweep/) | Run the comments, prose and module sweeps over one scope in order and get one combined result: every commit the passes made on one new branch, with how to revert it, what is still open, and which deepening candidate to explore next |
 
 ## Agents
 
