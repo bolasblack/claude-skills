@@ -14,7 +14,9 @@ Nothing.
 
 ## Source
 
-Copied from the [`principle-model-the-domain` skill](https://github.com/cursor/plugins/blob/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/pstack/skills/principle-model-the-domain/SKILL.md) (`pstack/skills/principle-model-the-domain/SKILL.md`) of Cursor's pstack plugin in [cursor/plugins](https://github.com/cursor/plugins) at `bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a`.
+Copied from the [`principle-model-the-domain` skill](https://github.com/cursor/plugins/blob/b63c29ff846b972e26e88473919d9a2de5392224/pstack/skills/principle-model-the-domain/SKILL.md) (`pstack/skills/principle-model-the-domain/SKILL.md`) of Cursor's pstack plugin in [cursor/plugins](https://github.com/cursor/plugins) at `b63c29ff846b972e26e88473919d9a2de5392224`, the parent of `2f87c854fe3e2fcda44ca86b46ede35aad3c46b7`.
+
+This is not upstream's HEAD (`bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a` when imported). Commit [`2f87c854`](https://github.com/cursor/plugins/commit/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7) (#1249, "shorter skill texts, worker.md, and Opus-first routing capped at xhigh") removed rules from the principle: organizing a module around one body of domain knowledge instead of an execution sequence ("execution order is not ownership"), a small module boundary that gathers repeated behavior, ownership or invariants, what to do when no listed structure fits (work out what the code must never allow and how the data gets read, then find the structure that encodes exactly that), and temporal decomposition as a sign the step was skipped. HEAD keeps the core structures, not forcing an abstraction, and the if/else and second-boolean signs. The version imported here is the last one with every rule upstream's largest version had: it holds every rule of the largest version (`45c66fd`); `00b14f1` (#538) only merged the reasoning into the opening and dropped the description's restatement. When upstream restores what was cut, this import switches to upstream's HEAD.
 
 Local changes, which make `SKILL.md` a modified version of the upstream file:
 

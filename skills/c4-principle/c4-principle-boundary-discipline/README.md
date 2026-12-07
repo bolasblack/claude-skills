@@ -14,7 +14,9 @@ Nothing.
 
 ## Source
 
-Copied from the [`principle-boundary-discipline` skill](https://github.com/cursor/plugins/blob/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/pstack/skills/principle-boundary-discipline/SKILL.md) (`pstack/skills/principle-boundary-discipline/SKILL.md`) of Cursor's pstack plugin in [cursor/plugins](https://github.com/cursor/plugins) at `bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a`.
+Copied from the [`principle-boundary-discipline` skill](https://github.com/cursor/plugins/blob/b63c29ff846b972e26e88473919d9a2de5392224/pstack/skills/principle-boundary-discipline/SKILL.md) (`pstack/skills/principle-boundary-discipline/SKILL.md`) of Cursor's pstack plugin in [cursor/plugins](https://github.com/cursor/plugins) at `b63c29ff846b972e26e88473919d9a2de5392224`, the parent of `2f87c854fe3e2fcda44ca86b46ede35aad3c46b7`.
+
+This is not upstream's HEAD (`bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a` when imported). Commit [`2f87c854`](https://github.com/cursor/plugins/commit/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7) (#1249, "shorter skill texts, worker.md, and Opus-first routing capped at xhigh") removed rules from the principle: "keep general-purpose mechanism inside and special-purpose policy at the edge", with the reasoning and the pure-function applications (parse functions, prompt construction, scoring). HEAD keeps validating at the boundary, trusting types inside, parsing into domain types, keeping wire types off the public surface, pure business logic, and the two tests. The version imported here is the last one with every rule upstream's largest version had: it holds every rule of the largest version (`45c66fd`); the edits between them dropped one sentence of reasoning. When upstream restores what was cut, this import switches to upstream's HEAD.
 
 Local changes, which make `SKILL.md` a modified version of the upstream file:
 

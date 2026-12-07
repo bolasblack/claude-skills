@@ -6,10 +6,14 @@ disable-model-invocation: true
 
 # Sequence work into verifiable units
 
-Order work as small units that each end in a state you can check, and do not advance until the current one is green.
+Order work as a sequence of small units, each ending in a state you can check, and don't advance until the current one is green.
 
-In a sweep, migration, or run of similar edits, each unit is a bracket: known-good state, one change, run the check, proceed. Run the per-unit check even when a tool does the edits.
+**Why:** A break caught at the unit that caused it is cheap to localize. A break caught after a batch is buried, and you have already built further on a broken base. Sequencing those same units into a delivery a reviewer can replay turns "trust me" into "watch it go red, then green."
 
-Deliver in the order that proves the work: the failing test first, then the fix. The subtraction before the reshape. The baseline before the treatment. Each commit lands on its own.
+**Execution.** In a sweep, migration, or any run of similar edits, verify each change before starting the next. Each unit is a before/after bracket: known-good state, one change, run the check, then proceed. Rebase onto clean trunk first so every check measures against the real baseline. When a lever does the edits, the per-unit check is nearly free. Run it anyway.
 
-<!-- Modified from cursor/plugins pstack/skills/principle-sequence-verifiable-units/SKILL.md at bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a (MIT, Copyright (c) 2026 Lauren Tan); changes listed in README.md. -->
+**Delivery.** Stack commits and PRs in the order that proves the work. The canonical shape is the failing test first, then the fix on top. Other story orders are a subtraction before the reshape, a baseline capture before the treatment, the scaffold before the feature. Each commit lands on its own and the sequence reads as an argument.
+
+The sequencing complement to the **prove-it-works** principle skill, which keeps each check real, and the **build-the-lever** principle skill, which makes the per-unit check cheap.
+
+<!-- Modified from cursor/plugins pstack/skills/principle-sequence-verifiable-units/SKILL.md at b63c29ff846b972e26e88473919d9a2de5392224 (MIT, Copyright (c) 2026 Lauren Tan); changes listed in README.md. -->

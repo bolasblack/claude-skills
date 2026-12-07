@@ -14,7 +14,9 @@ Nothing.
 
 ## Source
 
-Copied from the [`principle-never-block-on-the-human` skill](https://github.com/cursor/plugins/blob/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/pstack/skills/principle-never-block-on-the-human/SKILL.md) (`pstack/skills/principle-never-block-on-the-human/SKILL.md`) of Cursor's pstack plugin in [cursor/plugins](https://github.com/cursor/plugins) at `bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a`.
+Copied from the [`principle-never-block-on-the-human` skill](https://github.com/cursor/plugins/blob/b42effe0aa50f59c693d7e2924714e015e00bf7c/pstack/skills/principle-never-block-on-the-human/SKILL.md) (`pstack/skills/principle-never-block-on-the-human/SKILL.md`) of Cursor's pstack plugin in [cursor/plugins](https://github.com/cursor/plugins) at `b42effe0aa50f59c693d7e2924714e015e00bf7c`, the parent of `b0b9c7a0baf8b6aa1d00bf77d4101e577d4ba411`.
+
+This is not upstream's HEAD (`bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a` when imported). Commit [`b0b9c7a0`](https://github.com/cursor/plugins/commit/b0b9c7a0baf8b6aa1d00bf77d4101e577d4ba411) (#419, "cut 19 more instructions Opus 5.5 does not need") removed rules from the principle: "reserve questions for genuine ambiguity: ask only when you cannot infer intent from context" and "supervision is async: design workflows for review-after-the-fact". HEAD keeps proceed-then-present, self-healing and the boundaries, and `00b14f1` (#538) later dropped the description's summary of the rule. The version imported here is the last one with every rule upstream's largest version had: it holds every rule of the largest version (`24bd6eb`); the later edits dropped only reasoning ("code is cheap, attention is scarce") and wording. When upstream restores what was cut, this import switches to upstream's HEAD.
 
 Local changes, which make `SKILL.md` a modified version of the upstream file:
 

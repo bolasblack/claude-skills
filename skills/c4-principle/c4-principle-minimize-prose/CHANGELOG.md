@@ -4,7 +4,7 @@
 
 ### Load encode-lessons-in-structure through the router
 
-- **Changed:** The "Encode lessons in structure" section no longer carries pstack's `principle-encode-lessons-in-structure`; it loads `c4-principle-encode-lessons-in-structure` (upstream's text at `bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a`) through the `c4-principle` router, unless the session already has it, and goes on, saying it was skipped, when the router cannot find it. The local lines around it stay: prose left beside its check drifts, and the "more prominent" advice applies only to lessons agents keep breaking. The change notice now names only `no-prose`.
+- **Changed:** The "Encode lessons in structure" section no longer carries pstack's `principle-encode-lessons-in-structure`; it loads `c4-principle-encode-lessons-in-structure` (upstream's text at `ea32d9562a1c9f077d7cdd3be53d07383eb18866`, the last version before upstream cut its core rules) through the `c4-principle` router, unless the session already has it, and goes on, saying it was skipped, when the router cannot find it. The local lines around it stay: prose left beside its check drifts, and the "more prominent" advice applies only to lessons agents keep breaking. The change notice now names only `no-prose`.
 - **Why:** The user imported pstack's principles into the `c4-principle` group, so the encode-lessons text now lives in its own principle; carrying a second copy here would drift from it.
 
 ### Rename to c4-principle-minimize-prose and load through the router
