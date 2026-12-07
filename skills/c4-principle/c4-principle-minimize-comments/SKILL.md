@@ -1,10 +1,11 @@
 ---
-name: code-design-comments
-description: "Apply when writing, editing or reviewing code: decides which comments and docstrings to write, keep or delete, and when a constraint belongs in a type, test, runtime check or lint instead of a comment."
+name: c4-principle-minimize-comments
+description: "Apply when writing, editing or reviewing code: which comments and docstrings to write, keep or delete, and when a constraint belongs in a check instead of a comment."
+disable-model-invocation: true
 license: MIT
 ---
 
-# Code Design: Comments
+# C4 Principle: Minimize Comments
 
 A comment is prose no tool checks, so it drifts from the code beside it. Code that needs a comment to be understood is usually code that should change shape.
 

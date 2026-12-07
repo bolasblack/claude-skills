@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Minimize Comments"
+  short_description: "Which code comments to write, keep or delete"
+policy:
+  allow_implicit_invocation: false

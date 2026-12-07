@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Minimize Prose"
+  short_description: "Turn agent instructions into checks where possible"
+policy:
+  allow_implicit_invocation: false

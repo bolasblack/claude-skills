@@ -1,10 +1,11 @@
 ---
-name: code-design-prose
-description: "Apply when writing or editing agent-facing instructions (a skill, CLAUDE.md, AGENTS.md, a rules file or a prompt), or when an agent needs the same correction again. Decides which rules become checks, which become guardrails, and which stay as text."
+name: c4-principle-minimize-prose
+description: "Apply when writing or editing agent-facing instructions (a skill, CLAUDE.md, AGENTS.md, a rules file or a prompt), or when an agent needs the same correction again."
+disable-model-invocation: true
 license: MIT
 ---
 
-# Code Design: Prose
+# C4 Principle: Minimize Prose
 
 In Codex or Grok, read the adapter for your host once per session before you follow this skill: `../../../docs/harness/codex.md` or `../../../docs/harness/grok.md`, relative to this file. If it is missing, follow the skill as written.
 
@@ -16,7 +17,7 @@ Judge each claim on its own, not the file it sits in:
 
 - **Restates.** It repeats what one file or one command already tells the agent: code, types, a package script, `--help` output, or a rule an existing compiler or linter check enforces. Delete it; the source stays true and the copy drifts.
 - **Enforceable.** A type, typed API, lint, test, hook, metadata flag, runtime check or script can catch a violation. Encode it as that check and delete the prose. A lint whose error message names the replacement teaches the rule at the moment it is broken.
-- **Hard rule.** A violation must block, but no check can catch it: an operational, runtime, security, risk or policy rule. In a repository that uses the guardrails framework (it has `.agents/guardrails/index.md`), it becomes a GRL rule: invoke the `guardrails` skill by name through your host's skill mechanism to write it, then delete the prose. Elsewhere it stays as prose, in the narrowest place that every task it governs still reads.
+- **Hard rule.** A violation must block, but no check can catch it: an operational, runtime, security, risk or policy rule. In a repository that uses the guardrails framework (it has `.agents/guardrails/index.md`), it becomes a GRL rule: invoke the `guardrails` skill by name through your host's skill mechanism to write it, then delete the prose. When that skill is not available, the rule stays as prose and you report that it was not moved. Elsewhere it stays as prose, in the narrowest place that every task it governs still reads.
 - **Judgment.** A call a reviewer may reasonably make either way. It stays as text, as short as it can be.
 
 ## Encode lessons in structure

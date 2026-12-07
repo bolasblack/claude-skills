@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07
+
+### Rename to c4-principle-minimize-prose and load through the router
+
+- **Changed:** `code-design-prose` is renamed `c4-principle-minimize-prose` and moves to `skills/c4-principle/c4-principle-minimize-prose/`; the H1 is "C4 Principle: Minimize Prose". The principle is hidden from the model's skill list, as the upstream principle was: `disable-model-invocation: true` in the frontmatter (Claude Code and Grok) and a new `agents/openai.yaml` with `policy: allow_implicit_invocation: false` (Codex). The model and `code-sweep-prose` load it through the `c4-principle` router (`/c4-principle minimize prose`); a person can still invoke `/c4-principle-minimize-prose` (Codex: `$c4-principle-minimize-prose`). The description is a shorter "Apply when …" line, which the router's list shows. In a repository that uses guardrails, a hard rule stays as prose and is reported as not moved when the `guardrails` skill is not available. The README lists what the skill needs and what it works better with. Install `c4-principle-minimize-prose` and `c4-principle` in place of `code-design-prose`.
+- **Why:** The user wanted principles to cost almost no context, the way pstack hides its principle skills: one visible router loads whichever principles are installed. The router runs a script that prints the principle, so Claude Code's `Skill` tool, which refuses a skill that sets `disable-model-invocation: true`, no longer needs the field removed. People pick which skills to install into a project, so an optional skill such as `guardrails` is used when present and its absence is reported, and each README says what a skill needs and what it only works better with.
+
 ## 2026-12-06
 
 ### Add the prose principle from pstack

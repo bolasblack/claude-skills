@@ -1,4 +1,6 @@
 interface:
-  display_name: "Code Design: Modules"
+  display_name: "C4 Principle: Design Deep Modules"
   short_description: "Vocabulary for deep-module design"
+policy:
+  allow_implicit_invocation: false
 # Modified from mattpocock/skills skills/engineering/codebase-design/agents/openai.yaml at 3e16bfae7f8810fc16e49adce5e7fe0773c79762 (MIT, Copyright (c) 2026 Matt Pocock); changes listed in README.md.

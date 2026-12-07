@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07
+
+### Rename to c4-principle-design-deep-modules and load through the router
+
+- **Changed:** `code-design-modules` is renamed `c4-principle-design-deep-modules` and moves to `skills/c4-principle/c4-principle-design-deep-modules/`; the H1 is "C4 Principle: Design Deep Modules" and `agents/openai.yaml` shows that name. The principle is hidden from the model's skill list: `disable-model-invocation: true` in the frontmatter (Claude Code and Grok) and `policy: allow_implicit_invocation: false` in `agents/openai.yaml` (Codex). The model and `code-sweep-modules` load it through the `c4-principle` router (`/c4-principle design deep modules`); a person can still invoke `/c4-principle-design-deep-modules` (Codex: `$c4-principle-design-deep-modules`). The description is one "Apply when …" line, which the router's list shows. The README lists what the skill needs and what it works better with. Install `c4-principle-design-deep-modules` and `c4-principle` in place of `code-design-modules`.
+- **Why:** The user wanted principles to cost almost no context, the way pstack hides its principle skills: one visible router loads whichever principles are installed. People pick which skills to install into a project, so each README says what a skill needs and what it only works better with.
+
 ## 2026-12-06
 
 ### Rename to code-design-modules and load while writing code

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07
+
+### Rename to c4-principle-minimize-comments and load through the router
+
+- **Changed:** `code-design-comments` is renamed `c4-principle-minimize-comments` and moves to `skills/c4-principle/c4-principle-minimize-comments/`; the H1 is "C4 Principle: Minimize Comments". The principle is hidden from the model's skill list: `disable-model-invocation: true` in the frontmatter (Claude Code and Grok) and a new `agents/openai.yaml` with `policy: allow_implicit_invocation: false` (Codex). The model and `code-sweep-comments` load it through the `c4-principle` router (`/c4-principle minimize comments`); a person can still invoke `/c4-principle-minimize-comments` (Codex: `$c4-principle-minimize-comments`). The description is a shorter "Apply when …" line, which the router's list shows. The README lists what the skill needs and what it works better with. Install `c4-principle-minimize-comments` and `c4-principle` in place of `code-design-comments`.
+- **Why:** The user wanted principles to cost almost no context, the way pstack hides its principle skills: one visible router loads whichever principles are installed. People pick which skills to install into a project, so each README says what a skill needs and what it only works better with.
+
 ## 2026-12-06
 
 ### Derive the comment rules from pstack
