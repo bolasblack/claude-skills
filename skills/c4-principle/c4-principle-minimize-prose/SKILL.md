@@ -22,14 +22,14 @@ Judge each claim on its own, not the file it sits in:
 
 ## Encode lessons in structure
 
-When the fix is structural, the structural fix is the only fix: the instruction was the symptom. Prose left beside its check is a second copy that drifts.
+Load the `encode-lessons-in-structure` principle through the `c4-principle` router (invoke the `c4-principle` skill by name with `encode-lessons-in-structure` as its argument), unless this session already has it, and follow it with this one. When the router cannot find it, go on and say that it was skipped. Prose left beside its check is a second copy that drifts.
 
 A rule is encoded once its check fails on a real violation; until then, its prose stays. A hard rule leaves prose only for a GRL rule, or for real enforcing code that exists and passes verification. A sketch of code you have not read replaces none of them.
 
-A lesson agents keep breaking is the strongest signal. When you catch yourself writing the same instruction a second time, or giving the same correction again, look for the check first. Only when the lesson truly needs judgment, make it more prominent and add an example of the failure mode; every other survivor stays concise.
+Its advice to make a lesson more prominent applies only to a lesson agents keep breaking; every other survivor stays concise.
 
 ## Where survivors live
 
 Always-on root files such as `AGENTS.md` and `CLAUDE.md` hold only the survivors that bear on nearly every task. Task-specific judgment goes in an on-demand skill or a path-scoped rule.
 
-<!-- Modified from cursor/plugins pstack/skills/no-prose/SKILL.md and pstack/skills/principle-encode-lessons-in-structure/SKILL.md at ab87fbc2134ca71833bfb23e44ac4cb398960053 (MIT, Copyright (c) 2026 Lauren Tan); changes listed in README.md. -->
+<!-- Modified from cursor/plugins pstack/skills/no-prose/SKILL.md at ab87fbc2134ca71833bfb23e44ac4cb398960053 (MIT, Copyright (c) 2026 Lauren Tan); changes listed in README.md. -->

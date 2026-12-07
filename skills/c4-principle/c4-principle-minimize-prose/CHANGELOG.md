@@ -2,6 +2,11 @@
 
 ## 2026-12-07
 
+### Load encode-lessons-in-structure through the router
+
+- **Changed:** The "Encode lessons in structure" section no longer carries pstack's `principle-encode-lessons-in-structure`; it loads `c4-principle-encode-lessons-in-structure` (upstream's text at `bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a`) through the `c4-principle` router, unless the session already has it, and goes on, saying it was skipped, when the router cannot find it. The local lines around it stay: prose left beside its check drifts, and the "more prominent" advice applies only to lessons agents keep breaking. The change notice now names only `no-prose`.
+- **Why:** The user imported pstack's principles into the `c4-principle` group, so the encode-lessons text now lives in its own principle; carrying a second copy here would drift from it.
+
 ### Rename to c4-principle-minimize-prose and load through the router
 
 - **Changed:** `code-design-prose` is renamed `c4-principle-minimize-prose` and moves to `skills/c4-principle/c4-principle-minimize-prose/`; the H1 is "C4 Principle: Minimize Prose". The principle is hidden from the model's skill list, as the upstream principle was: `disable-model-invocation: true` in the frontmatter (Claude Code and Grok) and a new `agents/openai.yaml` with `policy: allow_implicit_invocation: false` (Codex). The model and `code-sweep-prose` load it through the `c4-principle` router (`/c4-principle minimize prose`); a person can still invoke `/c4-principle-minimize-prose` (Codex: `$c4-principle-minimize-prose`). The description is a shorter "Apply when …" line, which the router's list shows. In a repository that uses guardrails, a hard rule stays as prose and is reported as not moved when the `guardrails` skill is not available. The README lists what the skill needs and what it works better with. Install `c4-principle-minimize-prose` and `c4-principle` in place of `code-design-prose`.

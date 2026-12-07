@@ -1,6 +1,6 @@
 ---
 name: c4-principle
-description: "Load the code principles that bear on the work. Use while writing, reviewing or debugging code, or for /c4-principle <names>."
+description: "Load the principles that bear on the work. Use while writing, reviewing or debugging code, planning or verifying work, weighing product tradeoffs, or for /c4-principle <names>."
 ---
 
 # C4 Principle
@@ -23,7 +23,7 @@ It prints each principle under a header line that names it and its folder. Follo
 
 ## With no name
 
-Run the same command with nothing between the heredoc lines. It lists the principles present, each with the line that says when it applies. Pick every principle that bears on the code at hand, run the command once with their names, and follow them as above.
+Run the same command with nothing between the heredoc lines. It lists the principles present, each with the line that says when it applies. Pick every principle that bears on the work at hand, run the command once with their names, and follow them as above.
 
 ## When a principle cannot be found
 

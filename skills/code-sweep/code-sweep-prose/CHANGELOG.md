@@ -2,6 +2,11 @@
 
 ## 2026-12-07
 
+### Load encode-lessons-in-structure with minimize-prose
+
+- **Changed:** Before step 1 the sweep loads `minimize-prose` and `encode-lessons-in-structure` in one `c4-principle` router call (argument `minimize-prose encode-lessons-in-structure`). A missing `minimize-prose` still stops the sweep; a missing `encode-lessons-in-structure` is noted in the report as skipped while the sweep goes on.
+- **Why:** `c4-principle-minimize-prose` no longer carries the encode-lessons text; it points at the imported `c4-principle-encode-lessons-in-structure`, and one router call loads both.
+
 ### Commit every edit on a run branch without asking
 
 - **Changed:** The sweep never stops to ask about an edit, interactive or unattended: a check that changes the program's runtime behavior and a move into a GRL rule no longer wait for approval or become proposals when unattended. Run alone, it makes a branch `code-sweep-prose/<UTC timestamp>` from HEAD, or, when the working tree holds uncommitted or untracked changes, a git worktree on that branch under the temp directory, leaving those changes unswept; under a caller that names a run branch, it works there. Outside a Git repository it stops. Each change is its own commit with a one-line why, following the repository's commit conventions and hooks; nothing is pushed, merged or deleted. The report, the early exit's included, names the run branch and how to review it, then lists every commit with `git revert <sha>`, runtime behavior changes and deleted operational, security or policy rules first. The blinded ablation still asks first and never runs unattended.
