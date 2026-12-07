@@ -10,7 +10,7 @@ In Codex or Grok, read the adapter for your host once per session before you fol
 
 A fresh subagent deletes comments by the `minimize-comments` principle's rules at their hardest and flags the code they covered for. You judge its report, fix the flagged code, and encode the constraints comments claimed. Defer to its fresh perspective.
 
-This sweep loads principles only through the `c4-principle` router: invoke the `c4-principle` skill by name through the skill tool with the principle's name as its argument. Every skill it names besides the router and `minimize-comments` is optional: if it is available, use it; otherwise go on and note in the report what was skipped.
+This sweep loads principles only through the `c4-principle` router: invoke the `c4-principle` skill by name through the skill tool with the principles' kebab-case names as its argument; one call loads several. Every skill it names besides the router and `minimize-comments` is optional: if it is available, use it; otherwise go on and note in the report what was skipped.
 
 ## Scope
 
@@ -29,9 +29,9 @@ Every edit lands as a commit on a branch made for this run, and the user reviews
 
 Run every command from the repository root, or the run worktree's root once there is one.
 
-1. Load `minimize-comments` through the router, unless this session already has it loaded. Steps 4 to 6 judge against its rules. If there is no `c4-principle` skill, or the router cannot find `minimize-comments`, stop and say which of the two is missing and that installing it (`c4-principle` or `c4-principle-minimize-comments`) fixes this.
+1. Load `minimize-comments` and `fix-root-causes` in one router call, with the argument `minimize-comments fix-root-causes`; leave out either one this session already has loaded. Steps 4 to 6 judge against `minimize-comments`' rules, and `fix-root-causes` guides step 5. If there is no `c4-principle` skill, or the router cannot find `minimize-comments`, stop and say which of the two is missing and that installing it (`c4-principle` or `c4-principle-minimize-comments`) fixes this. When the router prints `minimize-comments` but cannot find `fix-root-causes`, go on and note `fix-root-causes` in the report as skipped.
 
-   **Done when:** its rules are in context, or the sweep has stopped naming what is missing.
+   **Done when:** `minimize-comments` is in context, with `fix-root-causes` or a note that it was skipped, or the sweep has stopped naming what is missing.
 
 2. Set up the run branch as Run branch says.
 
@@ -65,7 +65,7 @@ Run every command from the repository root, or the run worktree's root once ther
 
    **Done when:** every deletion and flag is accepted, restored or rejected, and the tree is clean.
 
-5. Load `fix-root-causes` through the router. It guides the intent of each fix and never widens the fence: the scope stays the one this sweep was given, and an instance of the same fault outside it is reported open, not fixed.
+5. Apply `fix-root-causes` from step 1, when it loaded. It guides the intent of each fix and never widens the fence: the scope stays the one this sweep was given, and an instance of the same fault outside it is reported open, not fixed.
 
    Fix trivial accepted flags directly: delete a dead path, drop a parameter, use the real API. If any fix needs a redesign, load `design-deep-modules` through the router and follow its Design It Twice pattern once for the accepted set and the code around it; stop at its recommended design. Then implement the smallest root-cause fix in scope, remove every named workaround, and never bolt on a symptom guard. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. Commit each fix.
 

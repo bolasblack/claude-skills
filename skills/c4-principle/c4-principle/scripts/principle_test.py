@@ -51,15 +51,19 @@ class PrincipleTest(unittest.TestCase):
             "CLAUDE_PROJECT_DIR": str(self.project),
         }
 
-    def run_script(self, *args, env=None):
+    def run_script(self, *args, env=None, stdin=""):
         result = subprocess.run(
             [sys.executable, "-I", str(self.script), *args],
             cwd=self.cwd,
             env=env or self.env,
+            input=stdin,
             capture_output=True,
             text=True,
         )
         return result.returncode, result.stdout + result.stderr
+
+    def run_with_arguments(self, text):
+        return self.run_script(stdin=text)
 
     def sibling(self, short, description="Apply when testing.", body=None):
         folder = self.group / f"c4-principle-{short}"
@@ -88,21 +92,130 @@ class PrincipleTest(unittest.TestCase):
         self.assertNotIn("description:", out)
         self.assertNotIn("disable-model-invocation", out)
 
-    def test_name_in_words_resolves(self):
+    def test_quoted_phrase_is_one_name(self):
         self.sibling("design-deep-modules", body="# Deep modules")
 
-        for args in (["design", "deep", "modules"], ["design deep modules"], ["Design Deep Modules"]):
-            code, out = self.run_script(*args)
-            self.assertEqual(0, code, (args, out))
+        for text in ('"design deep modules"', "'Design Deep Modules'", '"design_deep  modules"\n'):
+            code, out = self.run_with_arguments(text)
+            self.assertEqual(0, code, (text, out))
             self.assertIn("# Deep modules", out)
+            self.assertNotIn("cannot be found", out)
+
+    def test_quoted_phrase_and_kebab_case_are_the_same_name(self):
+        self.sibling("prove-it-works", body="# Prove it works")
+
+        code, out = self.run_with_arguments('"prove it works" prove-it-works')
+
+        self.assertEqual(0, code, out)
+        self.assertEqual(1, out.count("# Prove it works"), out)
+
+    def test_unquoted_words_are_separate_names(self):
+        self.sibling("design-deep-modules", body="# Deep modules")
+
+        code, out = self.run_with_arguments("design deep modules")
+
+        self.assertEqual(1, code, out)
+        self.assertNotIn("# Deep modules", out)
+        for word in ("design", "deep", "modules"):
+            self.assertIn(f"`{word}` cannot be found", out)
 
     def test_name_with_full_prefix_resolves(self):
         self.sibling("fix-root-causes", body="# Fix Root Causes")
 
-        for args in (["c4-principle-fix-root-causes"], ["c4", "principle", "fix", "root", "causes"]):
-            code, out = self.run_script(*args)
-            self.assertEqual(0, code, (args, out))
+        for text in ("c4-principle-fix-root-causes", '"c4 principle fix root causes"'):
+            code, out = self.run_with_arguments(text)
+            self.assertEqual(0, code, (text, out))
             self.assertIn("# Fix Root Causes", out)
+
+    def test_several_names_print_in_the_given_order_each_under_its_header(self):
+        modules = self.sibling("design-deep-modules", body="# Deep modules")
+        roots = self.sibling("fix-root-causes", body="# Fix Root Causes")
+
+        code, out = self.run_with_arguments('fix-root-causes "design deep modules"')
+
+        self.assertEqual(0, code, out)
+        lines = out.splitlines()
+        roots_header = next(i for i, line in enumerate(lines) if str(roots) in line)
+        modules_header = next(i for i, line in enumerate(lines) if str(modules) in line)
+        self.assertIn("c4-principle-fix-root-causes", lines[roots_header])
+        self.assertIn("c4-principle-design-deep-modules", lines[modules_header])
+        self.assertLess(roots_header, lines.index("# Fix Root Causes"))
+        self.assertLess(lines.index("# Fix Root Causes"), modules_header)
+        self.assertLess(modules_header, lines.index("# Deep modules"))
+        self.assertNotIn("Available principles", out)
+
+    def test_duplicates_are_dropped_after_normalizing(self):
+        self.sibling("fix-root-causes", body="# Fix Root Causes")
+        self.sibling("minimize-comments", body="# Minimize comments")
+
+        code, out = self.run_with_arguments(
+            '"fix root causes" minimize-comments fix-root-causes c4-principle-minimize-comments'
+        )
+
+        self.assertEqual(0, code, out)
+        self.assertEqual(1, out.count("# Fix Root Causes"), out)
+        self.assertEqual(1, out.count("# Minimize comments"), out)
+        self.assertLess(out.index("# Fix Root Causes"), out.index("# Minimize comments"))
+
+    def test_one_found_and_one_missing_prints_the_found_one_then_reports_and_lists(self):
+        self.sibling("fix-root-causes", description="Apply when debugging.", body="# Fix Root Causes")
+
+        code, out = self.run_with_arguments('fix-root-causes "no such thing"')
+
+        self.assertEqual(1, code, out)
+        self.assertIn("# Fix Root Causes", out)
+        missing = [line for line in out.splitlines() if "cannot be found" in line]
+        self.assertEqual(
+            ["The content of principle `no such thing` cannot be found; the principle may not exist."],
+            missing,
+        )
+        self.assertLess(out.index("# Fix Root Causes"), out.index("cannot be found"))
+        self.assertEqual(1, out.count("Available principles:"), out)
+        self.assertLess(out.index("cannot be found"), out.index("Available principles:"))
+        self.assertIn("- fix-root-causes: Apply when debugging.", out)
+
+    def test_two_missing_names_report_on_their_own_lines_and_list_once(self):
+        self.sibling("fix-root-causes")
+
+        code, out = self.run_with_arguments("nope 'also nope'")
+
+        self.assertEqual(1, code, out)
+        missing = [line for line in out.splitlines() if "cannot be found" in line]
+        self.assertEqual(2, len(missing), out)
+        self.assertIn("`nope`", missing[0])
+        self.assertIn("`also nope`", missing[1])
+        self.assertEqual(1, out.count("Available principles:"), out)
+
+    def test_each_command_line_argument_is_one_name(self):
+        self.sibling("design-deep-modules", body="# Deep modules")
+        self.sibling("fix-root-causes", body="# Fix Root Causes")
+
+        code, out = self.run_script("design deep modules", "fix-root-causes", stdin="nope")
+
+        self.assertEqual(0, code, out)
+        self.assertIn("# Deep modules", out)
+        self.assertIn("# Fix Root Causes", out)
+        self.assertNotIn("cannot be found", out)
+
+    def test_unbalanced_quote_closes_at_the_end(self):
+        self.sibling("fix-root-causes", body="# Fix Root Causes")
+        self.sibling("prove-it-works", body="# Prove it works")
+
+        code, out = self.run_with_arguments('fix-root-causes "prove it works')
+
+        self.assertEqual(0, code, out)
+        self.assertIn("# Fix Root Causes", out)
+        self.assertIn("# Prove it works", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_empty_stdin_lists(self):
+        self.sibling("fix-root-causes", description="Apply when debugging.")
+
+        for text in ("", "\n", "  \n\n"):
+            code, out = self.run_with_arguments(text)
+            self.assertEqual(0, code, (text, out))
+            self.assertIn("Available principles:", out)
+            self.assertIn("- fix-root-causes: Apply when debugging.", out)
 
     def test_no_name_lists_principles_with_descriptions(self):
         self.sibling("design-deep-modules", description="Apply when designing modules.")

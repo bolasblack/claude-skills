@@ -2,6 +2,11 @@
 
 ## 2026-12-07
 
+### Load both principles in one router call
+
+- **Changed:** Step 1 loads `minimize-comments` and `fix-root-causes` in one call to the `c4-principle` router (argument `minimize-comments fix-root-causes`), and step 5 applies the `fix-root-causes` it loaded instead of loading it there. A missing `minimize-comments` still stops the sweep; a missing `fix-root-causes` is noted in the report as skipped while the sweep goes on.
+- **Why:** The router now takes several principles in one call and still prints the ones it finds when another is missing, and the user wanted actions to load their principles that way.
+
 ### Commit every edit on a run branch without asking
 
 - **Changed:** The sweep never stops to ask about an edit, interactive or unattended. Run alone, it makes a branch `code-sweep-comments/<UTC timestamp>` from HEAD, or, when the working tree holds uncommitted or untracked changes, a git worktree on that branch under the temp directory, leaving those changes unswept; under a caller that names a run branch, it works there. Each change is its own commit with a one-line why, following the repository's commit conventions and hooks; nothing is pushed, merged or deleted. The subagent keeps every constraint comment, guardrail or plain, and the sweep encodes each as the cheapest in-scope check, seen failing, committed with the comment's deletion; where none fits, a guardrail comment stays and is reported unenforced. The working-tree checkpoint through a temporary index is gone: the subagent's edits are the uncommitted changes on the clean run branch, and a rejected report is reverted by restoring its files from HEAD. The report names the run branch and how to review it, then lists every commit with `git revert <sha>`, behavior-changing fixes and deleted guardrail comments first. This replaces the wait for approval before encoding a constraint, and the up-front approval an unattended run needed.

@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""Print a code principle, or list the principles present.
+"""Print code principles, or list the principles present.
 
 Usage: principle.py [name ...]
+       principle.py <<'ARGS'
+       <argument string>
+       ARGS
 
-The name may be words or kebab case, with or without the `c4-principle-`
-prefix. With a name, prints one line naming the principle and its folder, then
-the body of its SKILL.md without frontmatter, and exits 0; exits 1 when it
-cannot be found. With no name, lists the principles found, one per line with
-its description.
+Each command-line argument is one name. With none, reads all of stdin (when it
+is not a terminal) and splits it like a POSIX shell: a quoted phrase is one
+name, an unquoted word is one name, and an unclosed quote closes at the end.
+A name may be a phrase or kebab case, with or without the `c4-principle-`
+prefix; names keep their order and later duplicates are dropped.
+
+For each name found, prints a header line naming the principle and its folder,
+then the body of its SKILL.md without frontmatter. Then, for each name not
+found, one line saying so, followed once by the list of principles present;
+exits 1 when any name is missing, else 0. With no name, lists the principles
+present, one per line with its description.
 
 Places searched, first found wins per name: the router's own sibling folders;
 `.claude/skills` and `.agents/skills` in each folder from the working directory
@@ -19,6 +28,7 @@ root may hold the principle flat or inside one group folder.
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
@@ -29,8 +39,8 @@ CACHE_DEPTH = 6
 SKIPPED = {".git", "node_modules", "__pycache__"}
 
 
-def normalize(words):
-    name = re.sub(r"[\s_]+", "-", " ".join(words).strip().lower())
+def normalize(given):
+    name = re.sub(r"[\s_]+", "-", given.strip().lower())
     if name.startswith(PREFIX):
         name = name[len(PREFIX):]
     return name if NAME_PATTERN.fullmatch(name) else None
@@ -189,23 +199,67 @@ def print_list(found):
         print(f"- {name}: {description(found[name])}")
 
 
-def main(argv):
-    if not argv:
-        print_list(all_principles())
-        return 0
-    name = normalize(argv)
-    folder = find(name) if name else None
-    if folder is None:
-        print(f"The content of principle `{' '.join(argv)}` cannot be found; the principle may not exist.")
-        print()
-        print_list(all_principles())
-        return 1
+def split_arguments(text):
+    for closing in ("", '"', "'"):
+        try:
+            return shlex.split(text + closing)
+        except ValueError:
+            continue
+    return text.split()
+
+
+def read_names(argv):
+    if argv:
+        given = argv
+    elif sys.stdin is None or sys.stdin.isatty():
+        given = []
+    else:
+        given = split_arguments(sys.stdin.read())
+    names, seen = [], set()
+    for text in given:
+        if not text.strip():
+            continue
+        name = normalize(text)
+        key = name or text
+        if key not in seen:
+            seen.add(key)
+            names.append((text, name))
+    return names
+
+
+def print_principle(name, folder):
     with open(os.path.join(folder, "SKILL.md"), encoding="utf-8") as handle:
         _frontmatter, body = split_frontmatter(handle.read())
-    print(f"Principle {PREFIX}{name}. Resolve its relative links against {folder}")
+    body = body.lstrip("\n")
+    print(f"=== {PREFIX}{name} (relative links resolve against {folder}) ===")
     print()
-    print(body.lstrip("\n"), end="")
-    return 0
+    print(body, end="" if body.endswith("\n") else "\n")
+
+
+def main(argv):
+    names = read_names(argv)
+    if not names:
+        print_list(all_principles())
+        return 0
+    missing, printed = [], False
+    for given, name in names:
+        folder = find(name) if name else None
+        if folder is None:
+            missing.append(given)
+            continue
+        if printed:
+            print()
+        print_principle(name, folder)
+        printed = True
+    if not missing:
+        return 0
+    if printed:
+        print()
+    for given in missing:
+        print(f"The content of principle `{given}` cannot be found; the principle may not exist.")
+    print()
+    print_list(all_principles())
+    return 1
 
 
 if __name__ == "__main__":

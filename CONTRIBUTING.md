@@ -171,7 +171,7 @@ To add a group:
 
 A principle is a hidden skill that the `c4-principle` router loads by name ([AGD-013](.agents/decisions/AGD-013_principles-load-through-a-router.md)). To add one:
 
-1. Create `skills/c4-principle/c4-principle-<name>/SKILL.md`. `<name>` is lowercase kebab case; the router also accepts it as words (`/c4-principle fix root causes`).
+1. Create `skills/c4-principle/c4-principle-<name>/SKILL.md`. `<name>` is lowercase kebab case; the router also accepts it as one quoted phrase (`/c4-principle "fix root causes"`).
 2. Hide it from the model in both places:
    - in the `SKILL.md` frontmatter, `disable-model-invocation: true` (Claude Code and Grok);
    - in `agents/openai.yaml`, beside `interface`:
@@ -185,7 +185,7 @@ A principle is a hidden skill that the `c4-principle` router loads by name ([AGD
 
 The router and the other principles need no edit: the router finds its sibling folders when it runs, so the new principle appears in `/c4-principle` with no name given.
 
-A skill that uses a principle loads it through the router (the `Skill` tool on `c4-principle`, with the principle's name as the argument), never by the principle's own name. Its README has two sections:
+A skill that uses a principle loads it through the router (the `Skill` tool on `c4-principle`, with the principle's name as the argument; several kebab-case names load in one call), never by the principle's own name. Its README has two sections:
 
 - **Needs**: the router and the principle; without either, the skill stops and says which one is missing.
 - **Works better with**: every other skill it uses. Each is optional: when one is not installed, the skill goes on and says in its result what it skipped.
