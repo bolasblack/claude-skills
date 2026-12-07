@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Fix Root Causes"
+  short_description: "Fix the fault where it starts, not where it shows"
+policy:
+  allow_implicit_invocation: false
