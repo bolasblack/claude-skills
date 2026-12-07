@@ -11,8 +11,10 @@ Surface architectural friction and propose **deepening opportunities**: refactor
 
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
-- Call the Skill tool with "code-design-modules" before you explore, for the architecture vocabulary and its principles. Use its terms exactly in every suggestion.
+- Call the Skill tool on "c4-principle" with "design-deep-modules" as its argument before you explore, for the architecture vocabulary and its principles. Use its terms exactly in every suggestion.
 - The domain language in `GLOSSARY.md` gives names to good seams; the project's AGDs (the `agent-centric` decision records in `.agents/decisions/`) record decisions this command should not re-litigate.
+
+If there is no `c4-principle` skill, or the router cannot find `design-deep-modules`, stop and say which of the two is missing and that installing it (`c4-principle` or `c4-principle-design-deep-modules`) fixes this. `grill-me` and `agent-centric` are optional: if one is available, use it; otherwise go on without it and note in your reply what was skipped.
 
 ## Process
 
@@ -52,7 +54,7 @@ For each candidate, render a card with:
 
 End the report with a **Top recommendation** section: which candidate you'd tackle first and why.
 
-**Use GLOSSARY.md vocabulary for the domain, and the `code-design-modules` vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
+**Use GLOSSARY.md vocabulary for the domain, and the `design-deep-modules` vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
 
 **AGD conflicts**: if a candidate contradicts an existing AGD, only surface it when the friction is real enough to warrant revisiting the AGD. Mark it clearly in the card (e.g. a warning callout: _"contradicts AGD-007, but worth reopening because…"_). Don't list every theoretical refactor an AGD forbids.
 
@@ -69,6 +71,6 @@ Side effects happen inline as decisions crystallize. They are part of what the u
 - **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to `GLOSSARY.md`. Create the file lazily if it doesn't exist. An entry is the bolded domain term, a one- or two-sentence definition of what it is, and an `_Avoid_:` line of rejected synonyms; it holds no implementation detail.
 - **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an AGD, framed as: _"Want me to record this as an AGD so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones. On yes, call the Skill tool with "agent-centric" and record it there. If agent-centric reports that the project is not set up for AGDs, keep the reason in your reply and ask whether to set agent-centric up; record the AGD only after a setup the user asks for.
-- **Want to explore alternative interfaces for the deepened module?** Use the design-it-twice parallel sub-agent pattern of `code-design-modules`; call the Skill tool with "code-design-modules" again if it is no longer in context.
+- **Want to explore alternative interfaces for the deepened module?** Use the design-it-twice parallel sub-agent pattern of `design-deep-modules`; call the Skill tool on "c4-principle" with "design-deep-modules" again if it is no longer in context.
 
 <!-- Modified from mattpocock/skills skills/engineering/improve-codebase-architecture/SKILL.md at 3e16bfae7f8810fc16e49adce5e7fe0773c79762 (MIT, Copyright (c) 2026 Matt Pocock); changes listed in README.md. -->

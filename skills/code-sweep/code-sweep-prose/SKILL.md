@@ -10,7 +10,7 @@ In Codex or Grok, read the adapter for your host once per session before you fol
 
 Audit the agent-facing prose in scope, replace each rule that structure can hold, and, when the user approves the runs, keep only prose that proves its value under blinded ablation.
 
-Before step 1, invoke the `code-design-prose` skill by name through your host's skill mechanism (in Claude Code, the `Skill` tool). Its kinds of claim and its rules decide every classification and edit below. If it is not available, stop and report that it is missing.
+This sweep loads principles only through the `c4-principle` router: invoke the `c4-principle` skill by name through your host's skill mechanism (in Claude Code, the `Skill` tool) with the principle's name as its argument. Before step 1, load `minimize-prose` that way. Its kinds of claim and its rules decide every classification and edit below. If there is no `c4-principle` skill, or the router cannot find `minimize-prose`, stop and say which of the two is missing and that installing it (`c4-principle` or `c4-principle-minimize-prose`) fixes this. Every other skill named below is optional: if it is available, use it; otherwise go on and note in the report what was skipped.
 
 Scope defaults to the repository root, or to the directories and files the caller names.
 
@@ -55,7 +55,7 @@ The scorecard and items 2 to 4 apply only when the ablation ran.
 1. Report byte sizes before and after; the checks added, each with the real violation it failed on; the runtime checks and GRL moves proposed but not applied; the ablation, when it did not run, as proposed with the judgment calls it would test and its estimated runs; and the scorecard across Conditions A, B, and C with medians, replicate spreads, and probe pass rates.
 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
 3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
-4. Convert every recurring failure mode seen across replicates into a check, or a GRL rule where the principle sends it, instead of adding new prose.
+4. Convert every recurring failure mode seen across replicates into a check, or a GRL rule where the principle sends it, instead of adding new prose. Load `fix-root-causes` through the router and place each check where the failure first went wrong; the principle guides that intent and never widens the scope.
 5. List the surviving judgment calls by file. When the ablation did not run, mark them unproven.
 6. When the repository has no `.agents/guardrails/index.md` and hard rules survive as prose, propose adopting the guardrails framework and list those rules.
 

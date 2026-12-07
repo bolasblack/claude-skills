@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07
+
+### Treat each pass as optional
+
+- **Changed:** Each pass is optional: the sweep runs the ones that are available and lists, under a new Skipped heading, each pass that did not run or failed and each optional skill a pass reports it skipped. The README lists what the sweep needs and what it works better with.
+- **Why:** People pick which skills to install into a project, so a missing pass or dependency is skipped and noted rather than failing the sweep.
+
 ## 2026-12-06
 
 ### Sweep a codebase with the three code-sweep actions

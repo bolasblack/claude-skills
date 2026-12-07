@@ -43,13 +43,14 @@ Run every command from the repository root.
 
    **Done when:** the combined result is given and ends with its question.
 
-When a pass fails or its skill is not installed, say so in the combined result and go on to the next pass. The sweep edits nothing itself: a defect a later pass finds in an earlier pass's edits goes under Open, attributed to the earlier pass.
+Each pass is optional: if its skill is available, run it; otherwise, or when it fails, go on to the next pass and note in the combined result what was skipped. The sweep edits nothing itself: a defect a later pass finds in an earlier pass's edits goes under Open, attributed to the earlier pass.
 
 ## Combined result
 
 - **Changed:** per pass, the files its snapshots show and the figures its report gave.
 - **Open:** one list of the items the passes report as needing action, such as the comments pass's unenforced constraints and other open work, the prose pass's proposed runtime checks and ablation, and the modules pass's candidates. An open item about code or docs a candidate covers goes under that candidate, the first one when it touches two, since deepening that module may settle it.
 - **Kept:** a short list of the judgment calls the prose pass kept.
+- **Skipped:** each pass that did not run or failed, and each optional skill a pass reports it skipped.
 - **Next:** the modules report's path and its question.
 
 Every item a pass reported appears exactly once.

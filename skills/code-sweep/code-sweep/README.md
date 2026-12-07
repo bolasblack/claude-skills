@@ -6,7 +6,15 @@ Run the three code-sweep actions over one scope in one go and get one combined r
 2. `code-sweep-prose` turns enforceable rules in agent-facing prose into checks and deletes what restates code.
 3. `code-sweep-modules` finds shallow modules worth deepening and asks which one to explore.
 
-The first two replace text with structure: a comment or a rule becomes a name, a type, a test or a lint. The third improves the structure itself. Each action also runs alone. The sweep runs whichever are installed and reports the rest as missing.
+The first two replace text with structure: a comment or a rule becomes a name, a type, a test or a lint. The third improves the structure itself. Each action also runs alone.
+
+## Needs
+
+At least one of the three actions, with what that action's own README lists under Needs. Outside a Git repository it still runs, but cannot tell the passes' edits apart.
+
+## Works better with
+
+All three actions. Each pass is optional: the sweep runs whichever are installed and notes the rest as skipped.
 
 ## What the sweep owns
 
