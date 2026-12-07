@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Test Behavior, Not Implementation"
+  short_description: "Assert what users observe, not the internals"
+policy:
+  allow_implicit_invocation: false

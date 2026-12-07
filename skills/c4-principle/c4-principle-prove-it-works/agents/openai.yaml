@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Prove It Works"
+  short_description: "Verify the real artifact before declaring done"
+policy:
+  allow_implicit_invocation: false

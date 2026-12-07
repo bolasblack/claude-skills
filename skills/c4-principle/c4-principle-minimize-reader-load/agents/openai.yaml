@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Minimize Reader Load"
+  short_description: "Cut the layers and hidden state a reader must trace"
+policy:
+  allow_implicit_invocation: false

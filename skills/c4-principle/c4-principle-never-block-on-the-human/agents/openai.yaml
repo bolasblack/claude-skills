@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Never Block on the Human"
+  short_description: "Proceed on reversible work; confirm only the irreversible"
+policy:
+  allow_implicit_invocation: false

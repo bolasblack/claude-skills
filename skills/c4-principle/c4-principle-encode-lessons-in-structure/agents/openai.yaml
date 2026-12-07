@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Encode Lessons in Structure"
+  short_description: "Turn a repeated lesson into a check, not more text"
+policy:
+  allow_implicit_invocation: false

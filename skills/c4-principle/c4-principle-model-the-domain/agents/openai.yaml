@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Model the Domain"
+  short_description: "Encode the domain in data structures, not branches"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Type System Discipline"
+  short_description: "Let the compiler reject impossible states"
+policy:
+  allow_implicit_invocation: false

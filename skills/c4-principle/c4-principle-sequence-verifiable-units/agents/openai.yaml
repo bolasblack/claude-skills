@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Sequence Work into Verifiable Units"
+  short_description: "Work in small units that each end in a checked state"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Subtract Before You Add"
+  short_description: "Remove complexity first, then build"
+policy:
+  allow_implicit_invocation: false

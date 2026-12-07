@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Make Operations Idempotent"
+  short_description: "Converge to the same state however often it runs"
+policy:
+  allow_implicit_invocation: false

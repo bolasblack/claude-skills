@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Redesign From First Principles"
+  short_description: "Redesign as if a new requirement was there from the start"
+policy:
+  allow_implicit_invocation: false

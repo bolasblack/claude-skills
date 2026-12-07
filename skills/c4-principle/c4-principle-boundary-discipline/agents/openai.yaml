@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Boundary Discipline"
+  short_description: "Validate at system boundaries, trust types inside"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Attack the Premise"
+  short_description: "Test the shared premise after repeated failed fixes"
+policy:
+  allow_implicit_invocation: false

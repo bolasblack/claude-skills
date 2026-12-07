@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Experience First"
+  short_description: "Choose user delight over implementation convenience"
+policy:
+  allow_implicit_invocation: false

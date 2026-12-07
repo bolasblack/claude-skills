@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Separate Before Serializing Shared State"
+  short_description: "Give each writer its own state before adding a lock"
+policy:
+  allow_implicit_invocation: false
