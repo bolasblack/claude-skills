@@ -23,7 +23,10 @@ It prints each principle under a header line that names it and its folder, follo
 
 ## With no name
 
-Run the same command with nothing between the heredoc lines. It lists the principles present, each with the line that says when it applies. Pick every principle that bears on the work at hand, run the command once with their names, and follow them as above.
+Run the same command with nothing between the heredoc lines. It lists the principles present, each with the line that says when it applies.
+
+- When the user typed `/c4-principle` with no names, show them that list and stop: load nothing.
+- When you loaded this skill yourself, or a skill sent you here without names, pick every principle that bears on the work at hand, run the command once with their names, and follow them as above.
 
 ## When a principle cannot be found
 

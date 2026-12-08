@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-08
+
+### List only when the user asks with no names
+
+- **Changed:** When the user types `/c4-principle` with no names, the router shows the list of principles present and loads nothing. When the model loads the router on its own, or another skill sends it without names, it still picks the principles that bear on the work and loads them.
+- **Why:** A user who types the bare command usually wants to see what is installed; loading principles they did not choose adds context they did not ask for.
+
 ## 2026-12-07
 
 ### Print each principle's description under its header
