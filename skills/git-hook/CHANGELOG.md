@@ -4,8 +4,18 @@
 
 ### Install Lefthook through the project's own channel
 
-- **Changed:** The Lefthook branch no longer copies a bundled runner into the target repository. The skill holds no Lefthook version, checksum, or downloader. The agent installs Lefthook through one of Lefthook's official channels: as a development dependency of the project's language package manager when Lefthook publishes to it (npm, PyPI, RubyGems, Go, Composer, Swift), else through a tool manager the project already uses (mise, devbox, or similar), else through a system channel each developer installs from, documented in the existing onboarding. With a pinning channel the YAML `lefthook` key runs the project's own copy; `min_version` is Lefthook's ordinary minimum, set for the system channel and optional where a lockfile or tool manager pins the version. Fresh-clone activation is `lefthook install` through that channel.
+- **Changed:** The Lefthook branch no longer copies a bundled runner into the target repository. The skill holds no Lefthook version, checksum, or downloader. The agent installs Lefthook through one of Lefthook's official channels: as a development dependency of the project's language package manager when Lefthook publishes to it (npm, PyPI, RubyGems, Go, Composer, Swift), else through a tool manager the project already uses (mise, devbox, or similar), else through a system channel each developer installs from, documented in the existing onboarding. A directory the new dependency creates, such as `node_modules/`, is added to `.gitignore` when the repository does not already ignore it. With a pinning channel the YAML `lefthook` key runs the project's own copy; `min_version` is Lefthook's ordinary minimum, set for the system channel to the version the setup was verified with and optional where a lockfile or tool manager pins the version. Fresh-clone activation is `lefthook install` through that channel; when the repository has no onboarding surface, the agent adds a short section to the README, creating it if needed.
 - **Why:** The runner accepted exactly one Lefthook release, verified against checksums inside it, and required `min_version` to equal it, so the skill decided every project's Lefthook version: a project could not upgrade without a new skill release, and projects set up earlier stayed on the old version, one of them hitting a bug already fixed in a later Lefthook. The user decided that the skill should not manage the version and should not be tied to npm, since projects in any language must work.
+
+### Recommend from the repository, not the agent's machine
+
+- **Changed:** A Lefthook binary on the current machine no longer counts toward recommending Lefthook; only the project's language package manager or adopted tool manager does.
+- **Why:** The recommendation depended on which machine the agent ran on, although a binary found only there provisions no fresh clone.
+
+### Ask for missing hook commands
+
+- **Changed:** In the Lefthook branch, when a requested hook has no command the repository owns, the agent asks the user what it should run instead of writing one.
+- **Why:** A hook command the agent invents becomes repository policy that nobody chose.
 
 ### Migrate repositories that use the copied runner
 

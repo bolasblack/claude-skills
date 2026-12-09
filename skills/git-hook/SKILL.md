@@ -78,8 +78,7 @@ Apply these rules in order; do not score the repository or build a comparison ma
    offline/self-contained operation, reviewable vendoring, or minimum manager
    supply-chain surface.
 3. Otherwise recommend **Lefthook** when ordinary hook jobs fit its configuration model
-   and the project's language package manager or adopted tool manager can supply it,
-   or Lefthook is already available in the current environment.
+   and the project's language package manager or adopted tool manager can supply it.
 4. When neither manager has an existing supply advantage, recommend
    **git-hook-pure** because its manager is vendored with the repository; explain that
    Lefthook remains the simpler configuration model for conventional jobs if the user

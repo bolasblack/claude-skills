@@ -21,7 +21,7 @@ expression model, available project tooling, and explicit operating or supply-ch
 constraints; it does not use a score.
 
 Lefthook is the ordinary-project recommendation when its configuration model fits and
-the project or current environment already makes it low-friction. git-hook-pure is the
+the project already makes it low-friction. git-hook-pure is the
 recommendation for repository-owned executable composition, explicit offline or
 self-contained operation, auditable vendoring, or minimum manager supply-chain surface.
 Current-machine availability is disclosed separately from reproducible fresh-clone

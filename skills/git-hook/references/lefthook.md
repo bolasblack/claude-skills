@@ -3,11 +3,11 @@
 Read this file only after the user selects Lefthook.
 
 Lefthook reaches the repository through one of its official install channels,
-preferring one the project already uses, and that channel owns the Lefthook version. This skill holds no Lefthook version,
-binary, or checksum. Lefthook's official install docs are published at
-<https://lefthook.dev> from `docs/install.md` and `docs/installation/` in Lefthook's
-source repository; read the page for the selected channel at adoption time, because
-package names and commands there change between releases.
+preferring one the project already uses, and that channel owns the Lefthook version.
+This skill holds no Lefthook version, binary, or checksum. Lefthook's official install
+docs start at <https://lefthook.dev/install>, with one page per channel such as
+<https://lefthook.dev/installation/node/>; read the selected channel's page at adoption
+time, because package names and commands there change between releases.
 
 ## Branch Ownership
 
@@ -72,45 +72,58 @@ State the selected channel and its evidence before editing.
 **Done when:** one channel is selected from repository evidence, and every channel
 earlier in the list is shown not to apply.
 
-### Step 3: Add Lefthook and configure it
+### Step 3: Configure Lefthook, then add it
 
-For a language dependency or tool manager, add Lefthook with that tool's own command
-from the upstream docs, letting it update the manifest and lockfile. Lefthook's npm
-package runs `lefthook install` from its `postinstall` script outside CI, so adding it
-already installs hooks; the Step 1 reconfirmation therefore comes first.
+Write the YAML config before adding Lefthook. Lefthook's npm package runs
+`lefthook install` from its `postinstall` script outside CI; with no config yet, that
+writes a commented example `lefthook.yml` and installs a placeholder
+`prepare-commit-msg` hook.
 
 In the selected YAML config, preserve all existing hooks and set Lefthook's official
 keys:
 
 - `lefthook`: for a language dependency or tool manager, the command that runs the
-  project's own Lefthook, such as `bundle exec lefthook`, `uv run lefthook`,
-  `go tool lefthook`, `pnpm exec lefthook`, or `mise exec -- lefthook`. Generated hooks
-  otherwise run the first `lefthook` on `PATH`, which may be a different version than
-  the one the project pins. Leave it unset for the system channel.
+  project's own Lefthook, such as `npm exec --no -- lefthook`, `pnpm exec lefthook`,
+  `bundle exec lefthook`, `uv run lefthook`, `go tool lefthook`, or
+  `mise exec -- lefthook`. Not `npx lefthook`: with `node_modules` missing, it fetches
+  whatever version the registry has. Generated hooks otherwise run the first `lefthook`
+  on `PATH`, which may be a different version than the one the project pins. Leave it
+  unset for the system channel.
 - `min_version`: Lefthook's ordinary minimum, which rejects older binaries and accepts
-  every newer one. For the system channel, set it to the version adoption was verified
-  with. A pinning channel already fixes the version, so add none there; keep an
-  existing value and make sure the pinned version satisfies it.
+  every newer one. For the system channel, set it to the version `lefthook version`
+  reports in Step 5, the version this setup was verified with. A pinning channel
+  already fixes the version, so add none there; keep an existing value and make sure
+  the pinned version satisfies it.
 
 Keep jobs grounded in commands the repository already owns. Reuse existing task entry
-points and extract a script only when several hooks need the same real logic.
+points and extract a script only when several hooks need the same real logic. When a
+requested hook has no command the repository owns, ask the user what it should run;
+do not invent one.
 
-**Done when:** the channel's manifest and lockfile (if any) record Lefthook, the YAML
-sets `lefthook` exactly when the channel pins the version, any `min_version` is
-satisfied by the installed version, existing jobs remain, and every job resolves to a
-real repository command or script.
+Then, for a language dependency or tool manager, add Lefthook with that tool's own
+command from the upstream docs, letting it update the manifest and lockfile. When that
+creates a directory the ecosystem conventionally ignores, such as `node_modules/` or
+`.venv/`, and the repository does not ignore it, add it to `.gitignore`.
+
+**Done when:** the channel's manifest and lockfile (if any) record Lefthook, any
+directory the dependency created is ignored, the YAML sets `lefthook` exactly when the
+channel pins the version, any `min_version` is satisfied by the installed version,
+existing jobs remain, and every job resolves to a real repository command or script.
 
 ### Step 4: Wire fresh-clone onboarding
 
 The activation command is `lefthook install` run through the selected channel: the
 `lefthook` command from Step 3 for a pinning channel, or plain `lefthook install` after
-installing Lefthook for the system channel. Lefthook's npm package runs it during the
-project's package install; document the direct command anyway.
+installing Lefthook for the system channel. This direct command is the documented
+path. Lefthook's npm `postinstall` is only a convenience: `--ignore-scripts` or a
+package manager's install-script approval skips it (Lefthook's node page names pnpm's
+`onlyBuiltDependencies`).
 
 Make an existing setup or bootstrap entry run the channel's install and the activation
 command. Keep the direct command discoverable in the existing README, CONTRIBUTING
-guide, or equivalent; for the system channel, link the upstream install docs there.
-Create no new task system or package lifecycle script for Git hooks.
+guide, or equivalent; when none exists, add a short section to the README, creating
+the README if there is none. For the system channel, link the upstream install docs
+there. Create no new task system or package lifecycle script for Git hooks.
 
 **Done when:** a new contributor has one documented path from clone to installed hooks,
 and any existing bootstrap entry delegates without duplicating setup logic.
