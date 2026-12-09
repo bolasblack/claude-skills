@@ -104,7 +104,14 @@ keys:
 - `lefthook`: for a language dependency or tool manager, the command that runs the
   project's own Lefthook, from the manager's row in the package file. Generated hooks
   otherwise run the first `lefthook` on `PATH`, which may be a different version than
-  the one the project pins. Leave it unset for the system channel.
+  the one the project pins. Leave it unset for the system channel. When the project's
+  tool manager (a `tool` row) also pins the language package manager, replace the final
+  `lefthook` of the tool manager's key with the language key, as in
+  `mise exec -- pnpm exec lefthook`. Git runs hooks with the environment of the
+  program that runs Git, and a GUI client or a shell without the tool manager's
+  activation finds no project `pnpm` (`pnpm: not found`) or a different version;
+  through the tool manager, the hook and every job it runs get the project's pinned
+  package manager and runtime.
 - `min_version`: Lefthook's ordinary minimum, which rejects older binaries and accepts
   every newer one. For the system channel, set it to the version `lefthook version`
   reports in Step 5, the version this setup was verified with. A pinning channel
