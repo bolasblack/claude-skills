@@ -119,6 +119,14 @@ waiting without mutation.
 Perform the selected branch's compatibility checks before mutation. A failed check is
 a blocker to report, not permission to switch managers silently.
 
+In either branch:
+
+- When a requested hook has no command the repository owns, ask the user what it
+  should run; do not invent one.
+- When the repository has no setup or onboarding surface to document the fresh-clone
+  activation command, add a short section to the README, creating the README if there
+  is none. Create no new task system for it.
+
 **Done when:** exactly one selected branch has completed its own installation and
 verification contract, or the branch has stopped with an evidence-backed blocker and
 no unapproved fallback.

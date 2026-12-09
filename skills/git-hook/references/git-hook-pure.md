@@ -87,7 +87,7 @@ publisher, or repository-hook risk.
    Reuse repository-owned lint, format, test, or validation commands; keep project
    policy out of the manager.
 5. Make the existing setup or onboarding path run the committed manager after every
-   fresh clone:
+   fresh clone, or document it as SKILL.md Step 3 says when there is none:
 
    ```sh
    ./<manager-path> install

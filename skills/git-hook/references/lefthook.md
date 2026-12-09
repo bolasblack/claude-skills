@@ -96,9 +96,7 @@ keys:
   the pinned version satisfies it.
 
 Keep jobs grounded in commands the repository already owns. Reuse existing task entry
-points and extract a script only when several hooks need the same real logic. When a
-requested hook has no command the repository owns, ask the user what it should run;
-do not invent one.
+points and extract a script only when several hooks need the same real logic.
 
 Then, for a language dependency or tool manager, add Lefthook with that tool's own
 command from the upstream docs, letting it update the manifest and lockfile. When that
@@ -121,9 +119,9 @@ package manager's install-script approval skips it (Lefthook's node page names p
 
 Make an existing setup or bootstrap entry run the channel's install and the activation
 command. Keep the direct command discoverable in the existing README, CONTRIBUTING
-guide, or equivalent; when none exists, add a short section to the README, creating
-the README if there is none. For the system channel, link the upstream install docs
-there. Create no new task system or package lifecycle script for Git hooks.
+guide, or equivalent, or as SKILL.md Step 3 says when there is none. For the system
+channel, link the upstream install docs there. Create no new task system or package
+lifecycle script for Git hooks.
 
 **Done when:** a new contributor has one documented path from clone to installed hooks,
 and any existing bootstrap entry delegates without duplicating setup logic.
