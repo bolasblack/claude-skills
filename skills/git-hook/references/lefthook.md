@@ -52,25 +52,39 @@ owner is preserved or covered by the user's migration decision, and no incompati
 
 ### Step 2: Choose the install channel
 
+[lefthook-packages.md](lefthook-packages.md) lists, per manager, its channel, Lefthook's
+package name, the add command, and the `lefthook` key. Look a manager up there rather
+than reading the file:
+
+```sh
+grep -iE '^\| Manager|^(\| |- )<manager>[ :]' <this skill's directory>/references/lefthook-packages.md
+```
+
+A manager with no row is not a Lefthook channel.
+
 Take the first channel that applies:
 
 1. **Language dependency.** The project manages development dependencies with a
-   package manager Lefthook publishes to: npm, yarn, or pnpm; a PyPI tool such as uv;
-   Bundler; Go tools; Composer; or Swift Package Manager. Add Lefthook as a development
-   dependency there; the lockfile then pins the exact version. When several qualify,
-   use the one the existing onboarding runs at the repository root, or ask.
-2. **Adopted tool manager.** The project already provisions its tools with mise or
-   devbox, or with another tool manager it actually uses, such as a Nix dev shell or
-   asdf. Add Lefthook there, pinned the way that manager pins the project's other tools.
-3. **System channel.** Each developer installs Lefthook through a system channel from
-   the upstream docs (Homebrew, Scoop, winget, deb, rpm, Alpine, Arch, Snap, or the
-   release binary kept current with `lefthook self-update`).
+   package manager that has a `language` row. Add Lefthook as a development dependency
+   there; the lockfile then pins the exact version. When several qualify, use the one
+   the existing onboarding runs at the repository root, or ask.
+2. **Adopted tool manager.** The project already provisions its tools with a tool
+   manager it actually uses that has a `tool` row. Add Lefthook there, pinned the way
+   that manager pins the project's other tools.
+3. **Ask the user.** Otherwise stop and ask. Recommend one package manager or tool
+   manager with a row to add to the project, chosen from repository evidence: its
+   languages, its existing tooling, and its contributors' platforms where visible, such
+   as a CI matrix or setup docs. Offer a `system` row, where each developer installs
+   Lefthook themselves, as the alternative. Never choose a system channel without the
+   user's explicit confirmation. A manager the user approves adding is then channel 1
+   or 2.
 
-Use only package managers, tool managers, and task systems the project already has.
-State the selected channel and its evidence before editing.
+Use only package managers, tool managers, and task systems the project already has or
+the user approved in item 3. State the selected channel and its evidence before
+editing.
 
-**Done when:** one channel is selected from repository evidence, and every channel
-earlier in the list is shown not to apply.
+**Done when:** one channel is selected from repository evidence or the user's answer in
+item 3, and every channel earlier in the list is shown not to apply.
 
 ### Step 3: Configure Lefthook, then add it
 
@@ -83,12 +97,9 @@ In the selected YAML config, preserve all existing hooks and set Lefthook's offi
 keys:
 
 - `lefthook`: for a language dependency or tool manager, the command that runs the
-  project's own Lefthook, such as `npm exec --no -- lefthook`, `pnpm exec lefthook`,
-  `bundle exec lefthook`, `uv run lefthook`, `go tool lefthook`, or
-  `mise exec -- lefthook`. Not `npx lefthook`: with `node_modules` missing, it fetches
-  whatever version the registry has. Generated hooks otherwise run the first `lefthook`
-  on `PATH`, which may be a different version than the one the project pins. Leave it
-  unset for the system channel.
+  project's own Lefthook, from the manager's row in the package file. Generated hooks
+  otherwise run the first `lefthook` on `PATH`, which may be a different version than
+  the one the project pins. Leave it unset for the system channel.
 - `min_version`: Lefthook's ordinary minimum, which rejects older binaries and accepts
   every newer one. For the system channel, set it to the version `lefthook version`
   reports in Step 5, the version this setup was verified with. A pinning channel
@@ -98,8 +109,9 @@ keys:
 Keep jobs grounded in commands the repository already owns. Reuse existing task entry
 points and extract a script only when several hooks need the same real logic.
 
-Then, for a language dependency or tool manager, add Lefthook with that tool's own
-command from the upstream docs, letting it update the manifest and lockfile. When that
+Then, for a language dependency or tool manager, add Lefthook with the row's add
+command, checked against the channel's upstream page, letting it update the manifest
+and lockfile, and follow any note under the table for that manager. When that
 creates a directory the ecosystem conventionally ignores, such as `node_modules/` or
 `.venv/`, and the repository does not ignore it, add it to `.gitignore`.
 
@@ -113,9 +125,9 @@ existing jobs remain, and every job resolves to a real repository command or scr
 The activation command is `lefthook install` run through the selected channel: the
 `lefthook` command from Step 3 for a pinning channel, or plain `lefthook install` after
 installing Lefthook for the system channel. This direct command is the documented
-path. Lefthook's npm `postinstall` is only a convenience: `--ignore-scripts` or a
-package manager's install-script approval skips it (Lefthook's node page names pnpm's
-`onlyBuiltDependencies`).
+path. Lefthook's npm `postinstall` is only a convenience: `--ignore-scripts` skips it,
+and pnpm does not run a dependency's install scripts by default, so with pnpm the
+direct command is required.
 
 Make an existing setup or bootstrap entry run the channel's install and the activation
 command. Keep the direct command discoverable in the existing README, CONTRIBUTING

@@ -20,16 +20,21 @@ conflicts with an existing owner. Selection uses existing ownership, the natural
 expression model, available project tooling, and explicit operating or supply-chain
 constraints; it does not use a score.
 
-Lefthook is the ordinary-project recommendation when its configuration model fits and
-the project already makes it low-friction. git-hook-pure is the
-recommendation for repository-owned executable composition, explicit offline or
-self-contained operation, auditable vendoring, or minimum manager supply-chain surface.
-Current-machine availability is disclosed separately from reproducible fresh-clone
-provisioning.
+Lefthook is the default recommendation. git-hook-pure is recommended only for
+repository-owned executable composition, explicit offline or self-contained operation,
+auditable vendoring, or minimum manager supply-chain surface. A project with no channel
+that can supply Lefthook is not a reason to recommend git-hook-pure; the Lefthook
+branch asks the user which channel to add. Current-machine availability is disclosed
+separately from reproducible fresh-clone provisioning, and does not decide the
+recommendation.
 
 **Why:** The user wants a small, understandable assessment and retains the final choice.
 Separating facts, recommendation, and selection prevents setup from silently encoding
-the agent's risk tolerance or replacing an existing owner.
+the agent's risk tolerance or replacing an existing owner. The user decided that
+git-hook-pure is for complex requirements only and that ordinary projects use Lefthook;
+a missing install channel is solved by adding one, not by changing managers. A
+recommendation that counted a binary on the agent's machine would differ by who ran
+the setup.
 
 ## Reusable Default, Contextual Materialization
 
@@ -48,8 +53,9 @@ convention exists.
 
 Adoption stays repository-local, avoids changing global Git or tool configuration, and
 adds only the smallest justified tracked surface. It works through the package
-managers, tool managers, and task systems the project already uses, and introduces no
-new one, nor a package lifecycle script, solely to install Git hooks. Downloaded
+managers, tool managers, and task systems the project already uses. It introduces no
+new task system or package lifecycle script for Git hooks, and adds a package manager
+or tool manager only when the user approves it as Lefthook's install channel. Downloaded
 installation artifacts and installed hook state under Git-private paths remain
 clone-private. Reusable source configuration, vendored managers, and hook
 scripts may be tracked according to the selected manager's native model.
@@ -73,15 +79,20 @@ that the skill should not manage the version.
 
 The Lefthook branch installs Lefthook through one of Lefthook's official channels. A
 language package manager the project already uses and Lefthook publishes to comes
-first, then a tool manager the project adopted, then a system channel each developer
-installs from, documented in the project's existing onboarding. No single ecosystem is
-required.
+first, then a tool manager the project adopted. When neither exists, the agent asks the
+user, recommending a package manager or tool manager suited to the project to add; a
+system channel, where each developer installs Lefthook, is the alternative and is used
+only on the user's explicit confirmation. No single ecosystem is required. Lefthook's
+package name per manager lives in one reference file the agent looks up by manager.
 
 **Why:** The user prefers a platform's official mechanism to a patch. Official channels
 keep installation and upgrades with Lefthook's own distribution, and reusing the
 project's channel adds no new toolchain. The user
 requires that projects in any language work, so the branch is not tied to npm or any
-other one package manager.
+other one package manager. A system channel leaves Lefthook's version and installation
+to each developer, where the project cannot pin it, so the user discourages it and
+wants it chosen explicitly. A lookup file keeps package names out of the workflow prose
+and lets the agent read only the manager it needs.
 
 ## git-hook-pure Upstream-Owned Adoption
 

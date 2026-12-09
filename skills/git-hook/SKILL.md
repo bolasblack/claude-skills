@@ -73,21 +73,16 @@ Apply these rules in order; do not score the repository or build a comparison ma
    a tracked script that assigns `trusted_release_version=`, the runner an earlier
    release of this skill copied in, recommend keeping Lefthook and moving its
    installation to an official channel.
-2. Otherwise recommend **git-hook-pure** when the hooks are best expressed as ordered,
-   repository-owned executables, or when the user or repository explicitly requires
-   offline/self-contained operation, reviewable vendoring, or minimum manager
+2. Otherwise recommend **git-hook-pure** only when the hooks are best expressed as
+   ordered, repository-owned executables, or when the user or repository explicitly
+   requires offline/self-contained operation, reviewable vendoring, or minimum manager
    supply-chain surface.
-3. Otherwise recommend **Lefthook** when ordinary hook jobs fit its configuration model
-   and the project's language package manager or adopted tool manager can supply it.
-4. When neither manager has an existing supply advantage, recommend
-   **git-hook-pure** because its manager is vendored with the repository; explain that
-   Lefthook remains the simpler configuration model for conventional jobs if the user
-   accepts that each developer installs it through a system channel.
+3. Otherwise recommend **Lefthook**, the default.
 
-Explicit custom or supply-chain requirements outweigh Lefthook installation
-convenience. Lefthook availability never overrides an existing hook owner. When only a
-current-machine Lefthook binary exists, disclose that other contributors and fresh
-clones still need a documented install channel.
+A project with no package manager or tool manager that can supply Lefthook is no
+reason to recommend git-hook-pure: say so, and the Lefthook branch asks the user which
+manager to add. When only a current-machine Lefthook binary exists, disclose that
+other contributors and fresh clones still need a documented install channel.
 
 Report exactly:
 
