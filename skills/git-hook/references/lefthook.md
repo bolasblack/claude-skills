@@ -118,7 +118,10 @@ Then, for a language dependency or tool manager, add Lefthook with the row's add
 command, checked against the channel's upstream page, letting it update the manifest
 and lockfile, and follow any note under the table for that manager. The add commands
 name no version, so they take the latest; pick the version the project's dependency
-policy allows, such as a minimum release age. This skill chooses no version. When that
+policy allows, such as a minimum release age. This skill chooses no version. Give a
+tool manager that exact version, never `latest`, even where its upstream page shows
+`@latest`: `mise use lefthook@latest` writes `lefthook = "latest"`, which pins nothing.
+When that
 creates a directory the ecosystem conventionally ignores, such as `node_modules/` or
 `.venv/`, and the repository does not ignore it, add it to `.gitignore`.
 
