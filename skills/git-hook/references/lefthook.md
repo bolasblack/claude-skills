@@ -2,27 +2,21 @@
 
 Read this file only after the user selects Lefthook.
 
-The bundled runner avoids adding Lefthook to a language package manifest or changing
-global Git configuration. A tracked runner bootstraps one trusted version into the
-clone's Git common directory; installed hooks call that same runner. Setup may
-provision the binary, while ordinary hook execution is offline and fail-closed.
-
-The runner directly recognizes Linux, macOS, and Git for Windows on x86_64 or arm64.
-Its source is `<SKILL_PATH>/scripts/lefthook`; copy it into the target repository rather
-than linking back to the installed skill. A Lefthook executable found on `PATH` is not
-the runtime owner of this branch.
+Lefthook reaches the repository through one of its official install channels,
+preferring one the project already uses, and that channel owns the Lefthook version. This skill holds no Lefthook version,
+binary, or checksum. Lefthook's official install docs are published at
+<https://lefthook.dev> from `docs/install.md` and `docs/installation/` in Lefthook's
+source repository; read the page for the selected channel at adoption time, because
+package names and commands there change between releases.
 
 ## Branch Ownership
 
-- The repository's one YAML Lefthook config owns `min_version`, hook jobs, remotes,
-  and script references.
-- The copied runner owns trusted release assets, checksums, platform mapping, and the
-  Git-private binary location.
+- The repository's one YAML Lefthook config owns hook jobs, remotes, script references,
+  and any `min_version`.
+- The selected install channel owns the Lefthook version and binary: the lockfile of a
+  language dependency, the config of an adopted tool manager, or each developer's own
+  system install.
 - The repository's existing setup surface owns fresh-clone activation.
-
-The normal tracked result is one runner, one existing-or-new Lefthook YAML config, and
-a small addition to an existing onboarding surface. The binary and generated hooks
-stay under Git's private directory.
 
 ## Workflow
 
@@ -43,167 +37,96 @@ creating a competing YAML file. When no config exists, follow an observed reposi
 convention or use `lefthook.yml` as the fallback.
 
 Reconfirm that every existing non-sample hook and every visible `core.hooksPath` value
-was disclosed before the user selected Lefthook. Lefthook 2.1.10 may rename an
-existing target hook to `.old` and install its own wrapper without chaining the old
+was disclosed before the user selected Lefthook. `lefthook install` renames an existing
+non-Lefthook hook to `<hook>.old` and installs its own wrapper without chaining the old
 hook, so a force-free install is not automatic migration protection.
 
 **Done when:** exactly one YAML config owner is selected, every existing job and hook
 owner is preserved or covered by the user's migration decision, and no incompatible
 `core.hooksPath` remains unresolved.
 
-### Step 2: Choose the runner destination
+### Step 2: Choose the install channel
 
-Choose from repository evidence, not a universal directory preference. Reuse an
-established tracked location such as `scripts/`, `bin/`, `tools/`, or `.bin/` only when
-that directory is repo-owned rather than generated. Exclude dependency bins, ignored
-paths, build output, and directories whose existing purpose conflicts with a source
-script.
+Take the first channel that applies:
 
-The selected path must:
+1. **Language dependency.** The project manages development dependencies with a
+   package manager Lefthook publishes to: npm, yarn, or pnpm; a PyPI tool such as uv;
+   Bundler; Go tools; Composer; or Swift Package Manager. Add Lefthook as a development
+   dependency there; the lockfile then pins the exact version. When several qualify,
+   use the one the existing onboarding runs at the repository root, or ask.
+2. **Adopted tool manager.** The project already provisions its tools with mise or
+   devbox, or with another tool manager it actually uses, such as a Nix dev shell or
+   asdf. Add Lefthook there, pinned the way that manager pins the project's other tools.
+3. **System channel.** Each developer installs Lefthook through a system channel from
+   the upstream docs (Homebrew, Scoop, winget, deb, rpm, Alpine, Arch, Snap, or the
+   release binary kept current with `lefthook self-update`).
 
-- stay inside the Git root and use a repository-relative reference;
-- be suitable for a tracked source file;
-- contain no whitespace, `..`, or shell metacharacters;
-- be able to receive a path-specific `text eol=lf` attribute without conflicting with
-  repository policy;
-- avoid overwriting an unrelated file.
+Use only package managers, tool managers, and task systems the project already has.
+State the selected channel and its evidence before editing.
 
-Use `scripts/lefthook` only when the repository has no stronger convention. State the
-selected path and its evidence before editing.
+**Done when:** one channel is selected from repository evidence, and every channel
+earlier in the list is shown not to apply.
 
-**Done when:** one collision-free, non-ignored, repo-relative destination follows an
-observed convention or the documented fallback.
+### Step 3: Add Lefthook and configure it
 
-### Step 3: Materialize the runner and configuration
+For a language dependency or tool manager, add Lefthook with that tool's own command
+from the upstream docs, letting it update the manifest and lockfile. Lefthook's npm
+package runs `lefthook install` from its `postinstall` script outside CI, so adding it
+already installs hooks; the Step 1 reconfirmation therefore comes first.
 
-Copy `<SKILL_PATH>/scripts/lefthook` byte-for-byte to the selected destination and make
-the copied file executable. Do not reimplement its download or dispatch logic in a
-package script, task runner, or second launcher.
+In the selected YAML config, preserve all existing hooks and set Lefthook's official
+keys:
 
-Run `git check-attr text eol -- ./<runner-path>`. If existing attributes do not report
-both `text: set` and `eol: lf`, add this narrow root-relative rule to the root
-`.gitattributes`, creating that one file only when absent:
-
-```gitattributes
-/<runner-path> text eol=lf
-```
-
-Do not normalize unrelated paths. Re-copy the LF resource if the worktree copy contains
-CRLF, then run `sh -n ./<runner-path>`.
-
-Read the trusted manifest version from the copied runner:
-
-```sh
-sed -n 's/^trusted_release_version=//p' ./<runner-path>
-```
-
-Require exactly one `x.y.z` result. In the selected YAML config, preserve all existing
-hooks and add or reconcile:
-
-```yaml
-min_version: <trusted-release-version>
-assert_lefthook_installed: true
-no_auto_install: true
-lefthook: sh ./<runner-path>
-```
-
-`min_version` is the only project-facing version source. This branch strengthens it
-from Lefthook's ordinary minimum into the exact version provisioned by the runner. Use
-the official fields directly; arbitrary top-level `x-*` keys are custom-hook space and
-`templates` replaces commands rather than storing private metadata.
-
-When an existing `min_version` differs from the runner manifest, stop and surface the
-version migration. Valid outcomes are an approved config migration or an independently
-verified runner update; changing `min_version` alone cannot authorize a new release.
+- `lefthook`: for a language dependency or tool manager, the command that runs the
+  project's own Lefthook, such as `bundle exec lefthook`, `uv run lefthook`,
+  `go tool lefthook`, `pnpm exec lefthook`, or `mise exec -- lefthook`. Generated hooks
+  otherwise run the first `lefthook` on `PATH`, which may be a different version than
+  the one the project pins. Leave it unset for the system channel.
+- `min_version`: Lefthook's ordinary minimum, which rejects older binaries and accepts
+  every newer one. For the system channel, set it to the version adoption was verified
+  with. A pinning channel already fixes the version, so add none there; keep an
+  existing value and make sure the pinned version satisfies it.
 
 Keep jobs grounded in commands the repository already owns. Reuse existing task entry
-points and extract a script only when several hooks need the same real logic. The
-runner does not own lint, format, commit-message, or test policy.
+points and extract a script only when several hooks need the same real logic.
 
-**Done when:** the copied runner matches the bundled resource, attributes resolve to
-`text: set` and `eol: lf`, shell syntax passes, the YAML has one exact supported
-version and runner command, existing jobs remain, and every job resolves to a real
-repository command or script.
+**Done when:** the channel's manifest and lockfile (if any) record Lefthook, the YAML
+sets `lefthook` exactly when the channel pins the version, any `min_version` is
+satisfied by the installed version, existing jobs remain, and every job resolves to a
+real repository command or script.
 
 ### Step 4: Wire fresh-clone onboarding
 
-The canonical setup command is:
+The activation command is `lefthook install` run through the selected channel: the
+`lefthook` command from Step 3 for a pinning channel, or plain `lefthook install` after
+installing Lefthook for the system channel. Lefthook's npm package runs it during the
+project's package install; document the direct command anyway.
 
-```sh
-sh ./<runner-path> install
-```
+Make an existing setup or bootstrap entry run the channel's install and the activation
+command. Keep the direct command discoverable in the existing README, CONTRIBUTING
+guide, or equivalent; for the system channel, link the upstream install docs there.
+Create no new task system or package lifecycle script for Git hooks.
 
-Make an existing setup or bootstrap entry delegate to that command. Keep the direct
-command discoverable in the existing README, CONTRIBUTING guide, or equivalent. Do not
-create Make, just, mise, npm, or another task system solely for Git hooks, and do not
-use a package lifecycle script as the universal entry.
-
-**Done when:** a new contributor has one documented direct command and any existing
-bootstrap entry delegates without duplicating setup logic.
+**Done when:** a new contributor has one documented path from clone to installed hooks,
+and any existing bootstrap entry delegates without duplicating setup logic.
 
 ### Step 5: Install and verify
 
-Run the canonical setup command from the worktree. This is the only runner mode allowed
-to provision a binary:
-
-```sh
-sh ./<runner-path> install
-```
-
-The runner:
-
-1. Resolves the repository and Git common directory, including linked worktrees.
-2. Rejects multiple YAML configs, a non-exact or unsupported version, an unknown
-   platform, or any configured `core.hooksPath` before provisioning.
-3. Uses `mise install-into` only when a standard project-root mise config is tracked,
-   mise is on `PATH`, and that command is supported. It runs mise from an isolated
-   install directory so fresh-clone trust state is not mutated. A failed mise install
-   stops rather than switching supply chains.
-4. Otherwise downloads the fixed official release asset, verifies the bundled
-   SHA-256, and installs it under the Git common directory.
-5. Runs `lefthook validate`, `lefthook install`, and `lefthook check-install` in order.
-
-The direct download path requires `curl`, `gzip`, and either `sha256sum` or `shasum`.
-Neither provisioning path writes project or global mise configuration or runs
-`mise trust`.
-
-After setup, run:
-
-```sh
-sh ./<runner-path> version
-```
+Run the channel's install, then the activation command, then `lefthook validate`,
+`lefthook check-install`, and `lefthook version`, each through the same command.
 
 Inspect repository status and diff. Exercise a real hook only when its commands and
 possible file mutations are safe for the task; otherwise report live hook behavior as
 `unknown`.
 
-**Done when:** setup and the version smoke check exit zero, `check-install` passed, no
-global Git or mise config changed, tracked diffs contain only the approved adoption,
-and every unrun hook or platform behavior remains explicit.
+**Done when:** each command exits zero, the reported version satisfies any
+`min_version`, no global Git or tool configuration changed, tracked diffs contain only
+the approved adoption, and every unrun hook or platform behavior remains explicit.
 
 ## Failure Contract
 
-- Runtime executes only the exact Git-private binary. A missing binary exits nonzero
-  with the canonical setup command; `PATH`, mise, and network are not runtime fallbacks.
-- Setup promotes a candidate only after supply-chain and version checks pass. Failure
-  before final placement leaves no candidate binary. A later validation or hook-install
-  failure may retain the verified Git-private cache for safe retry.
-- A mismatched cache is never executed.
-- Existing `core.hooksPath` remains untouched; resolve its owner instead of forcing or
-  resetting it.
-- The copied runner supports only releases in its bundled trust manifest.
-
-## Maintaining the Bundled Runner
-
-Keep the public seams as `sh <runner> install` and
-`sh <runner> <lefthook-argv...>`. For behavior changes, add one black-box RED case,
-implement the minimum GREEN, then run:
-
-```sh
-sh -n <SKILL_PATH>/scripts/lefthook
-python3 -B <SKILL_PATH>/scripts/lefthook_test.py
-```
-
-Update release hashes only from a verified official Lefthook release and retain a real
-asset smoke test on every platform claimed by the update. Simulated mapping does not
-prove that a real target binary executes.
+- `lefthook install` refuses when `core.hooksPath` is set or a `<hook>.old` file
+  exists. Report that blocker and resolve its owner with the user; `--force` and
+  `--reset-hooks-path` are the user's explicit decision, never a default.
+- A failed install through the selected channel is a blocker to report. Moving to
+  another channel is the user's decision.

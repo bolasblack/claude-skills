@@ -49,7 +49,7 @@ Skills in a group folder (`skills/<group>/<skill>/`) are listed under a section 
 | ⭐ [mcp-skill-generator](./skills/mcp-skill-generator/) | Convert MCP servers to Claude Code skills with progressive disclosure. Generates programmatic API for AI to write code that calls MCP tools |
 | ⭐ [skill-composer](./skills/skill-composer/) | **Create and maintain skills that work across agents—with repeatable eval infrastructure built in.** [See the full comparison →](./skills/skill-composer/README.md#beyond-scaffolding) |
 | [agent-session](./skills/agent-session/) | Relay another coding agent's reply, reconstruct a previous session, or find recurring work across session history |
-| [git-hook](./skills/git-hook/) | Adopt reusable Git hooks with a repo-owned Lefthook runner, Git-private binary, verified bootstrap, and fresh-clone setup path |
+| [git-hook](./skills/git-hook/) | Assess and adopt repository-local Git hooks with Lefthook, installed through the project's own package or tool manager, or git-hook-pure, with a fresh-clone setup path |
 | [dependency-safety-check](./skills/dependency-safety-check/) | Screen third-party dependencies for vulnerabilities and supply-chain risk with a bundled `check-deps.py` gate before installation |
 | [mise-env](./plugins/mise-env/skills/mise-env/) | Claude Code plugin only (`mise-env@c4`, see [Plugin marketplace](#plugin-marketplace)): each Bash command sees the mise environment of the directory it runs in, not the one the session or `claude --bg` daemon started in |
 | [design-md](./skills/design-md/) | Create, update, validate, diff, or export DESIGN.md files following Google's [Stitch DESIGN.md spec](https://stitch.withgoogle.com/docs/design-md/overview) |

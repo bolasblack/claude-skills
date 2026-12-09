@@ -37,7 +37,7 @@ Provide reusable adoption paths aimed at ordinary Git-hook needs across arbitrar
 repositories. Reuse hook configuration and supporting scripts where policy is shared,
 while leaving project-specific jobs and commands with the repository that owns them.
 
-The agent chooses tracked runner, manager, and handler locations from existing
+The agent chooses tracked manager, configuration, and handler locations from existing
 repo-owned conventions and uses a branch-specific documented fallback only when no
 convention exists.
 
@@ -47,35 +47,41 @@ convention exists.
 ## Clean Repository-Local Adoption
 
 Adoption stays repository-local, avoids changing global Git or tool configuration, and
-adds only the smallest justified tracked surface. It does not introduce or modify an
-unrelated language package manager, lifecycle hook, or task system solely to install
-Git hooks. Downloaded installation artifacts and installed hook state under Git-private
-paths remain clone-private. Reusable source configuration, vendored managers, and hook
+adds only the smallest justified tracked surface. It works through the package
+managers, tool managers, and task systems the project already uses, and introduces no
+new one, nor a package lifecycle script, solely to install Git hooks. Downloaded
+installation artifacts and installed hook state under Git-private paths remain
+clone-private. Reusable source configuration, vendored managers, and hook
 scripts may be tracked according to the selected manager's native model.
 
 **Why:** Installation should neither pollute the host environment nor spread setup
 across unnecessary files and ecosystems.
 
-## Lefthook Project Version Owner
+## Lefthook Version Owned by the Project
 
-In the Lefthook branch, the repository's YAML `min_version` field is the single
-project-facing owner of the selected Lefthook version. Bootstrap trust data is not a
-second user-configurable version source.
+In the Lefthook branch, the skill holds no Lefthook version, binary, or checksum. The
+version belongs to the target repository's install channel: the lockfile of a language
+dependency, the config of an adopted tool manager, or each developer's own install. The
+YAML `min_version` keeps Lefthook's ordinary meaning, a minimum rather than an exact pin.
 
-**Why:** One visible project owner prevents setup commands, hidden metadata, and
-external manifests from drifting independently.
+**Why:** A version held by the skill decides every project's Lefthook version: a
+project cannot upgrade until the skill releases again, and projects set up earlier stay
+on the old release even when a bug they hit is fixed upstream. The user's position is
+that the skill should not manage the version.
 
-## Lefthook Copied Bootstrap Runner
+## Lefthook Official Install Channel
 
-The Lefthook branch copies deterministic bootstrap mechanics from the skill into the
-target repository rather than linking back to the installed skill. Explicit setup
-obtains the selected binary without requiring a globally installed manager: it prefers
-a compatible project-adopted mise setup when available and otherwise uses a verified
-official release path. Neither path changes global configuration or silently trusts
-new release material.
+The Lefthook branch installs Lefthook through one of Lefthook's official channels. A
+language package manager the project already uses and Lefthook publishes to comes
+first, then a tool manager the project adopted, then a system channel each developer
+installs from, documented in the project's existing onboarding. No single ecosystem is
+required.
 
-**Why:** Lefthook remains reproducible for fresh clones while honoring an existing mise
-choice without making a language package or global installation universal.
+**Why:** The user prefers a platform's official mechanism to a patch. Official channels
+keep installation and upgrades with Lefthook's own distribution, and reusing the
+project's channel adds no new toolchain. The user
+requires that projects in any language work, so the branch is not tied to npm or any
+other one package manager.
 
 ## git-hook-pure Upstream-Owned Adoption
 

@@ -14,13 +14,13 @@ generic setup request starts with assessment and recommendation, not installatio
 user owns the manager choice. If the request already names a manager, that choice gate
 is satisfied unless it conflicts with an existing hook owner.
 
-Both documented branches require Git 2.31 or newer and a POSIX/Bourne-compatible
-shell. Their supported Windows surface is Git Bash.
+The git-hook-pure branch requires Git 2.31 or newer and a POSIX/Bourne-compatible
+shell; its supported Windows surface is Git Bash. Lefthook's platforms are those its
+install channels support.
 
-`<SKILL_PATH>` means the loaded base directory of this skill. Copy a resource only when
-the selected branch explicitly identifies it as bundled; never link a repository back
-to the installed skill. The Lefthook runner is bundled here. git-hook-pure remains
-upstream-owned and is obtained from an exact upstream version by the target repository.
+Both managers stay upstream-owned: the target repository gets Lefthook through one of
+Lefthook's official install channels, and git-hook-pure from an exact upstream version.
+This skill bundles neither.
 
 ## Ownership
 
@@ -45,14 +45,15 @@ Read repository guidance and inspect the worktree before recommending a manager.
 - repository-owned commands and the hooks that should run them;
 - tracked script or executable directories and their naming conventions;
 - the existing setup, bootstrap, devcontainer, or onboarding entry point;
-- an active project tool owner such as a Nix flake/dev shell, mise config, or asdf
-  `.tool-versions`, and whether it already supplies or can naturally pin Lefthook;
+- the language package manager that holds the project's development dependencies,
+  and any tool manager the project actually uses, such as mise, devbox, a Nix dev
+  shell, or asdf, and whether either already supplies Lefthook or can pin it;
 - whether `lefthook` is available on the current `PATH`;
 - explicit requirements for custom executable handlers, offline or self-contained
   operation, auditable vendoring, minimum hook-manager supply-chain surface, or code
   provenance.
 
-Do not treat the mere presence of a Nix, mise, or asdf file as project adoption; check
+Do not treat the mere presence of a tool-manager file as project adoption; check
 repository guidance and actual usage. A `lefthook` executable found only on the current
 machine is local convenience evidence, not fresh-clone provisioning.
 git-hook-pure v4's upstream documentation discloses substantial AI assistance; when a
@@ -74,17 +75,17 @@ Apply these rules in order; do not score the repository or build a comparison ma
    offline/self-contained operation, reviewable vendoring, or minimum manager
    supply-chain surface.
 3. Otherwise recommend **Lefthook** when ordinary hook jobs fit its configuration model
-   and an active Nix/mise/asdf setup can supply it, or Lefthook is already available in
-   the current environment.
+   and the project's language package manager or adopted tool manager can supply it,
+   or Lefthook is already available in the current environment.
 4. When neither manager has an existing supply advantage, recommend
    **git-hook-pure** because its manager is vendored with the repository; explain that
    Lefthook remains the simpler configuration model for conventional jobs if the user
-   prefers to add its binary supply path.
+   accepts that each developer installs it through a system channel.
 
 Explicit custom or supply-chain requirements outweigh Lefthook installation
 convenience. Lefthook availability never overrides an existing hook owner. When only a
 current-machine Lefthook binary exists, disclose that other contributors and fresh
-clones still need repository-local setup.
+clones still need a documented install channel.
 
 Report exactly:
 
@@ -94,8 +95,8 @@ Report exactly:
 - the fresh-clone and supply-chain consequence of each option;
 - any migration or compatibility decision still required.
 
-Then stop. Do not add configuration, copy a bundled resource, install hooks, alter a
-toolchain file, or change Git configuration until the user selects a manager. If the
+Then stop. Do not add configuration or dependencies, install hooks, alter a toolchain
+file, or change Git configuration until the user selects a manager. If the
 user's original request explicitly selected a manager, report the assessment and
 continue without asking them to repeat that selection.
 
