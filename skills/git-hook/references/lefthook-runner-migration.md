@@ -21,11 +21,15 @@ channel. Present it to the user as one change and apply it after their approval:
    channel's activation command, and remove any other reference to `<path>`.
 5. Continue with lefthook.md Steps 3 to 5.
 
-Hooks installed in existing clones still call `sh ./<path>`, so they fail once the
-script is gone. Tell the user that every existing clone must run the new activation
-command after pulling the change; each clone may then delete the runner's cache at
-`<git-common-dir>/lefthook/`, which was never tracked.
+Hooks installed in existing clones still call `sh ./<path>`. Once the script is gone,
+every commit in such a clone fails (`sh` reports, for example,
+`cannot open ./<path>`) until the clone runs the channel's install and then the
+activation command, the path onboarding documents; the activation command alone can
+fail first, as `npm exec --no -- lefthook install` does before `npm install`. Tell the
+user to warn contributors before merging the migration. Each clone may then delete the
+runner's cache at `<git-common-dir>/lefthook/`, which was never tracked.
 
 **Done when:** no tracked file references `<path>` or `trusted_release_version`, the
-YAML holds neither runner key, onboarding names only the new activation command, and
-the report tells existing clones to rerun activation.
+YAML holds neither runner key, onboarding names only the new install and activation
+path, and the report tells the user that existing clones must run that path and that
+contributors need warning before the merge.

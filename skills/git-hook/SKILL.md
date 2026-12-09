@@ -89,7 +89,15 @@ Report exactly:
 - the current hook owner, if any;
 - the recommendation and the observed facts supporting it;
 - the alternative and when it would fit better;
-- the fresh-clone and supply-chain consequence of each option;
+- the fresh-clone and supply-chain consequence of each option:
+  - Lefthook: installed through the selected channel, which pins its version in the
+    project unless it is a system channel; a fresh clone runs the channel's install,
+    then `lefthook install` through it; trust covers Lefthook's package and that
+    channel.
+  - git-hook-pure: a standalone executable from an exact upstream tag, committed to
+    the repository; a fresh clone runs `./<manager-path> install`, and hooks need no
+    package manager or network; trust covers the upstream publisher and its
+    installer;
 - any migration or compatibility decision still required.
 
 Then stop. Do not add configuration or dependencies, install hooks, alter a toolchain
@@ -116,8 +124,9 @@ a blocker to report, not permission to switch managers silently.
 
 In either branch:
 
-- When a requested hook has no command the repository owns, ask the user what it
-  should run; do not invent one.
+- When a requested hook has no command the repository owns, including a check given
+  only in words such as "syntax-check the shell scripts", propose a concrete command
+  and ask the user to confirm it; do not adopt one unconfirmed.
 - When the repository has no setup or onboarding surface to document the fresh-clone
   activation command, add a short section to the README, creating the README if there
   is none. Create no new task system for it.

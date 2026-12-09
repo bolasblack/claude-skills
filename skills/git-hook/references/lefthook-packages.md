@@ -38,4 +38,5 @@ releases.
 | release-binary | system | GitHub release asset | download from the latest release, update with `lefthook self-update` | unset | manual |
 
 - npm: not `npx lefthook`; with `node_modules` missing, it fetches whatever version the registry has.
+- mise: `mise install` and `mise exec`, which every hook runs through the `lefthook` key, trust the project's config automatically, and `mise use` can too: each writes a record under `trusted-configs/` in mise's state directory (`~/.local/state/mise` by default). A config with only `min_version` and plain `[tools]` versions needs no trust outside paranoid mode, but the record is still written.
 - pnpm: pnpm runs no dependency install script by default, and current pnpm fails the install with `ERR_PNPM_IGNORED_BUILDS` until `allowBuilds` in `pnpm-workspace.yaml` rules on `lefthook`. `--allow-build=lefthook` records `lefthook: true` there, without asking the user: adopting Lefthook already trusts it, and its `postinstall` only runs `lefthook install`, so `pnpm install` activates hooks as npm's does. pnpm 10 uses `onlyBuiltDependencies` instead, as Lefthook's node page says.

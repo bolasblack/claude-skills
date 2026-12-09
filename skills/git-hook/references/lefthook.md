@@ -77,7 +77,12 @@ Take the first channel that applies:
    as a CI matrix or setup docs. Offer a `system` row, where each developer installs
    Lefthook themselves, as the alternative. Never choose a system channel without the
    user's explicit confirmation. A manager the user approves adding is then channel 1
-   or 2.
+   or 2. List the candidates with the command below; add `language|` to the group when
+   the project's language has a row but no package manager yet:
+
+   ```sh
+   grep -E '^\| Manager|\| (tool|system) \|' <this skill's directory>/references/lefthook-packages.md
+   ```
 
 Use only package managers, tool managers, and task systems the project already has or
 the user approved in item 3. State the selected channel and its evidence before
@@ -111,7 +116,9 @@ points and extract a script only when several hooks need the same real logic.
 
 Then, for a language dependency or tool manager, add Lefthook with the row's add
 command, checked against the channel's upstream page, letting it update the manifest
-and lockfile, and follow any note under the table for that manager. When that
+and lockfile, and follow any note under the table for that manager. The add commands
+name no version, so they take the latest; pick the version the project's dependency
+policy allows, such as a minimum release age. This skill chooses no version. When that
 creates a directory the ecosystem conventionally ignores, such as `node_modules/` or
 `.venv/`, and the repository does not ignore it, add it to `.gitignore`.
 
@@ -132,7 +139,8 @@ lefthook-packages.md).
 Make an existing setup or bootstrap entry run the channel's install and the activation
 command. Keep the direct command discoverable in the existing README, CONTRIBUTING
 guide, or equivalent, or as SKILL.md Step 3 says when there is none. For the system
-channel, link the upstream install docs there. Create no new task system or package
+channel, link the upstream install docs there; for a package manager or tool manager
+added in Step 2 item 3, link that manager's own install docs. Create no new task system or package
 lifecycle script for Git hooks.
 
 **Done when:** a new contributor has one documented path from clone to installed hooks,
@@ -143,13 +151,16 @@ and any existing bootstrap entry delegates without duplicating setup logic.
 Run the channel's install, then the activation command, then `lefthook validate`,
 `lefthook check-install`, and `lefthook version`, each through the same command.
 
-Inspect repository status and diff. Exercise a real hook only when its commands and
-possible file mutations are safe for the task; otherwise report live hook behavior as
-`unknown`.
+Inspect repository status and diff. A tool manager may record per-user state outside
+the repository, such as mise's trust record (the mise note in
+[lefthook-packages.md](lefthook-packages.md)); that is not global configuration, but
+report it. Exercise a real hook only when its commands and possible file mutations
+are safe for the task; otherwise report live hook behavior as `unknown`.
 
 **Done when:** each command exits zero, the reported version satisfies any
-`min_version`, no global Git or tool configuration changed, tracked diffs contain only
-the approved adoption, and every unrun hook or platform behavior remains explicit.
+`min_version`, no global Git or tool configuration changed and any per-user state the
+tool manager wrote is reported, tracked diffs contain only the approved adoption, and
+every unrun hook or platform behavior remains explicit.
 
 ## Failure Contract
 
