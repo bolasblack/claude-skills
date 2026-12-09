@@ -126,8 +126,8 @@ The activation command is `lefthook install` run through the selected channel: t
 `lefthook` command from Step 3 for a pinning channel, or plain `lefthook install` after
 installing Lefthook for the system channel. This direct command is the documented
 path. Lefthook's npm `postinstall` is only a convenience: `--ignore-scripts` skips it,
-and pnpm does not run a dependency's install scripts by default, so with pnpm the
-direct command is required.
+and pnpm runs it only when the project allows it (the pnpm note in
+lefthook-packages.md).
 
 Make an existing setup or bootstrap entry run the channel's install and the activation
 command. Keep the direct command discoverable in the existing README, CONTRIBUTING

@@ -14,7 +14,7 @@ releases.
 | --- | --- | --- | --- | --- | --- |
 | npm | language | `lefthook` | `npm install --save-dev lefthook` | `npm exec --no -- lefthook` | node |
 | yarn | language | `lefthook` | `yarn add --dev lefthook` | `yarn lefthook` | node |
-| pnpm | language | `lefthook` | `pnpm add -D lefthook` | `pnpm exec lefthook` | node |
+| pnpm | language | `lefthook` | `pnpm add -D --allow-build=lefthook lefthook` | `pnpm exec lefthook` | node |
 | uv | language | `lefthook` (PyPI) | `uv add --dev lefthook` | `uv run lefthook` | python |
 | bundler | language | `lefthook` (RubyGems) | `gem "lefthook", require: false` in the Gemfile's development group | `bundle exec lefthook` | ruby |
 | go | language | `github.com/evilmartians/lefthook/v2` | `go get -tool github.com/evilmartians/lefthook/v2` | `go tool lefthook` | go |
@@ -38,4 +38,4 @@ releases.
 | release-binary | system | GitHub release asset | download from the latest release, update with `lefthook self-update` | unset | manual |
 
 - npm: not `npx lefthook`; with `node_modules` missing, it fetches whatever version the registry has.
-- pnpm: current pnpm fails the install with `ERR_PNPM_IGNORED_BUILDS` until `allowBuilds` in `pnpm-workspace.yaml` rules on `lefthook` (Lefthook's node page names the older `onlyBuiltDependencies`); record the user's choice, `true` to run its `postinstall` or `false` to skip it, so fresh clones install.
+- pnpm: pnpm runs no dependency install script by default, and current pnpm fails the install with `ERR_PNPM_IGNORED_BUILDS` until `allowBuilds` in `pnpm-workspace.yaml` rules on `lefthook`. `--allow-build=lefthook` records `lefthook: true` there, without asking the user: adopting Lefthook already trusts it, and its `postinstall` only runs `lefthook install`, so `pnpm install` activates hooks as npm's does. pnpm 10 uses `onlyBuiltDependencies` instead, as Lefthook's node page says.
