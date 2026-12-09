@@ -101,7 +101,7 @@ Require exactly one `x.y.z` result. In the selected YAML config, preserve all ex
 hooks and add or reconcile:
 
 ```yaml
-min_version: "<trusted-release-version>"
+min_version: <trusted-release-version>
 assert_lefthook_installed: true
 no_auto_install: true
 lefthook: sh ./<runner-path>

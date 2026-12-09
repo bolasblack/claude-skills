@@ -230,6 +230,31 @@ exit 23
 
         self.assertEqual(0, result.returncode, result.stderr.decode())
 
+    def test_runtime_accepts_a_single_quoted_exact_min_version(self):
+        self.repo.joinpath("lefthook.yml").write_text(
+            "min_version: '2.1.10'\n", encoding="utf-8"
+        )
+        binary = (
+            self.repo
+            / ".git"
+            / "lefthook"
+            / "2.1.10"
+            / "linux-x86_64"
+            / "lefthook"
+        )
+        self.write_executable(
+            binary,
+            "#!/bin/sh\nprintf '2.1.10\\n'\n",
+        )
+
+        result = subprocess.run(
+            ["sh", "./scripts/lefthook", "version"],
+            cwd=self.repo,
+            capture_output=True,
+        )
+
+        self.assertEqual(0, result.returncode, result.stderr.decode())
+
     def test_runner_pins_its_selected_config_for_setup_and_runtime(self):
         alternate_config = self.repo / "alternate.yml"
         alternate_config.write_text(
@@ -867,6 +892,8 @@ cp "$FAKE_RELEASE_ASSET" "$output"
                 'min_version: "2.1.10"\nmin_version: "2.1.10"\n'
             ),
             "range": 'min_version: ">=2.1.10"\n',
+            "single-quoted range": "min_version: '>=2.1.10'\n",
+            "mixed quotes": "min_version: '2.1.10\"\n",
             "environment expression": 'min_version: "${LEFTHOOK_VERSION}"\n',
             "inline comment": 'min_version: "2.1.10" # pin\n',
         }

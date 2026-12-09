@@ -65,6 +65,9 @@ version=$(
       if ($0 ~ /^min_version: "[0-9]+\.[0-9]+\.[0-9]+"[[:space:]]*$/) {
         sub(/^min_version: "/, "", value)
         sub(/"[[:space:]]*$/, "", value)
+      } else if ($0 ~ /^min_version: '\''[0-9]+\.[0-9]+\.[0-9]+'\''[[:space:]]*$/) {
+        sub(/^min_version: '\''/, "", value)
+        sub(/'\''[[:space:]]*$/, "", value)
       } else if ($0 ~ /^min_version: [0-9]+\.[0-9]+\.[0-9]+[[:space:]]*$/) {
         sub(/^min_version: /, "", value)
         sub(/[[:space:]]*$/, "", value)
