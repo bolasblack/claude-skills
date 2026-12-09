@@ -4,8 +4,8 @@
 
 ### Run a tool-provisioned package manager through its tool manager
 
-- **Changed:** When the project's tool manager also pins the language package manager that supplies Lefthook, the YAML `lefthook` key runs the language key through the tool manager, as in `mise exec -- pnpm exec lefthook`, instead of the bare `pnpm exec lefthook`.
-- **Why:** Git runs hooks with the environment of the program that runs Git. In a GUI client or a shell without mise's activation, `pnpm exec lefthook` failed every commit with `pnpm: not found`, and a `pnpm` of another version on the `PATH` broke the hook too; through mise, the hook and its jobs get the project's pinned pnpm and Node.js.
+- **Changed:** When the project's tool manager also pins the language package manager that supplies Lefthook, every command of that package manager runs through the tool manager: the add command, its install, the YAML `lefthook` key, and so the documented activation command, as in `mise exec -- pnpm add -D lefthook`, `mise exec -- pnpm install`, and `mise exec -- pnpm exec lefthook`. The channel's install is now defined: the package manager's install, the tool manager's install, or both in order (`mise install`, then `mise exec -- pnpm install`) when the tool manager pins the package manager.
+- **Why:** Git runs hooks with the environment of the program that runs Git. In a GUI client or a shell without mise's activation, `pnpm exec lefthook` failed every commit with `pnpm: not found`, and a `pnpm` of another version on the `PATH` broke the hook too; an agent's shell has the same gap when it adds or installs. Through mise, every command and hook job gets the project's pinned pnpm and Node.js.
 - **Migration:** A repository set up with a bare language key keeps working wherever the package manager is on the `PATH`; to cover other Git clients, change the key and run the activation command again.
 
 ### Approve Lefthook's pnpm build by editing `allowBuilds`

@@ -88,6 +88,22 @@ Use only package managers, tool managers, and task systems the project already h
 the user approved in item 3. State the selected channel and its evidence before
 editing.
 
+When the project's tool manager (a `tool` row) also pins the item 1 package manager,
+run every command of that package manager in this branch through the tool manager:
+the add command, its install, and the `lefthook` key. The prefix is the tool manager's
+key without its final `lefthook`, as in `mise exec -- pnpm add -D lefthook`,
+`mise exec -- pnpm install`, and `mise exec -- pnpm exec lefthook`. A shell without
+the tool manager's activation, such as an agent's shell or a GUI Git client running a
+hook, finds no project `pnpm` (`pnpm: not found`) or a different version; through
+the tool manager, every command and every hook job gets the project's pinned package
+manager and runtime.
+
+The channel's install, in Steps 4 and 5, installs Lefthook from what the project
+records: the package manager's install for item 1 (such as `pnpm install`), the tool
+manager's install for item 2 (such as `mise install`), or each developer's own install
+for a system channel. When a tool manager pins the package manager, it is both, in
+order: `mise install`, then `mise exec -- pnpm install`.
+
 **Done when:** one channel is selected from repository evidence or the user's answer in
 item 3, and every channel earlier in the list is shown not to apply.
 
@@ -104,14 +120,8 @@ keys:
 - `lefthook`: for a language dependency or tool manager, the command that runs the
   project's own Lefthook, from the manager's row in the package file. Generated hooks
   otherwise run the first `lefthook` on `PATH`, which may be a different version than
-  the one the project pins. Leave it unset for the system channel. When the project's
-  tool manager (a `tool` row) also pins the language package manager, replace the final
-  `lefthook` of the tool manager's key with the language key, as in
-  `mise exec -- pnpm exec lefthook`. Git runs hooks with the environment of the
-  program that runs Git, and a GUI client or a shell without the tool manager's
-  activation finds no project `pnpm` (`pnpm: not found`) or a different version;
-  through the tool manager, the hook and every job it runs get the project's pinned
-  package manager and runtime.
+  the one the project pins. Leave it unset for the system channel. Route it through a
+  tool manager that pins the package manager, as Step 2 says.
 - `min_version`: Lefthook's ordinary minimum, which rejects older binaries and accepts
   every newer one. For the system channel, set it to the version `lefthook version`
   reports in Step 5, the version this setup was verified with. A pinning channel
@@ -122,8 +132,9 @@ Keep jobs grounded in commands the repository already owns. Reuse existing task 
 points and extract a script only when several hooks need the same real logic.
 
 Then, for a language dependency or tool manager, add Lefthook with the row's add
-command, checked against the channel's upstream page, letting it update the manifest
-and lockfile, and follow any note under the table for that manager. The add commands
+command, routed as Step 2 says and checked against the channel's upstream page,
+letting it update the manifest and lockfile, and follow any note under the table for
+that manager. The add commands
 name no version, so they take the latest; pick the version the project's dependency
 policy allows, such as a minimum release age. This skill chooses no version. Give a
 tool manager that exact version, never `latest`, even where its upstream page shows
@@ -146,9 +157,10 @@ path. Lefthook's npm `postinstall` is only a convenience: `--ignore-scripts` ski
 and pnpm runs it only when the project allows it (the pnpm note in
 lefthook-packages.md).
 
-Make an existing setup or bootstrap entry run the channel's install and the activation
-command. Keep the direct command discoverable in the existing README, CONTRIBUTING
-guide, or equivalent, or as SKILL.md Step 3 says when there is none. For the system
+Make an existing setup or bootstrap entry run the channel's install (Step 2) and the
+activation command; both carry the Step 2 tool-manager prefix where it applies. Keep
+the direct command discoverable in the existing README, CONTRIBUTING guide, or
+equivalent, or as SKILL.md Step 3 says when there is none. For the system
 channel, link the upstream install docs there; for a package manager or tool manager
 added in Step 2 item 3, link that manager's own install docs. Create no new task system or package
 lifecycle script for Git hooks.
@@ -158,8 +170,9 @@ and any existing bootstrap entry delegates without duplicating setup logic.
 
 ### Step 5: Install and verify
 
-Run the channel's install, then the activation command, then `lefthook validate`,
-`lefthook check-install`, and `lefthook version`, each through the same command.
+Run the channel's install (Step 2), then the activation command, then
+`lefthook validate`, `lefthook check-install`, and `lefthook version`, each through the
+same command.
 
 Inspect repository status and diff. A tool manager may record per-user state outside
 the repository, such as mise's trust record (the mise note in
