@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+### Approve Lefthook's pnpm build by editing `allowBuilds`
+
+- **Changed:** For pnpm, the agent adds `lefthook: true` under `allowBuilds` in `pnpm-workspace.yaml` by hand, then runs `pnpm add -D lefthook`, instead of `pnpm add -D --allow-build=lefthook lefthook`.
+- **Why:** Before pnpm 11.23.0, `--allow-build` replaced every other `allowBuilds` entry and reordered the file.
+
 ### Install Lefthook through the project's own channel
 
 - **Changed:** The Lefthook branch no longer copies a bundled runner into the target repository. The skill holds no Lefthook version, checksum, or downloader; the agent adds the version the project's dependency policy allows. The agent installs Lefthook through one of Lefthook's official channels: as a development dependency of the project's language package manager when Lefthook publishes to it (npm, PyPI, RubyGems, Go, Composer, Swift), else through a tool manager the project already uses (mise, devbox, a Nix dev shell, asdf, or similar). When neither exists, the agent stops and asks: it recommends a package manager or tool manager suited to the repository to add, and offers a system channel, where each developer installs Lefthook, as the alternative, used only on the user's explicit confirmation. A new reference, `references/lefthook-packages.md`, lists Lefthook's package name, add command, and `lefthook` key per manager, one grep-able line each. A directory the new dependency creates, such as `node_modules/`, is added to `.gitignore` when the repository does not already ignore it. With a pinning channel the YAML `lefthook` key runs the project's own copy; `min_version` is Lefthook's ordinary minimum, set for the system channel to the version the setup was verified with and optional where a lockfile or tool manager pins the version. Fresh-clone activation is `lefthook install` through that channel. Unlike the runner, which never ran `mise trust`, a tool manager may now write per-user state such as mise's trust record; the agent reports it.
