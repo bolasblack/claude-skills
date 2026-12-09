@@ -16,9 +16,6 @@ RUNNER_SOURCE = Path(__file__).with_name("lefthook")
 OFFICIAL_LINUX_X86_64_CHECKSUM = (
     "0b14162a0bb2f0c64ae0759f6102f6e19c4d00981666a8ac73d4f5a6878ada4f"
 )
-FIXTURE_LINUX_X86_64_CHECKSUM = (
-    "db26a6a31301ed5859a5c654f7d669072826f9557f264335efcae645ee48d895"
-)
 PLATFORM_CASES = (
     (
         "Linux",
@@ -421,16 +418,15 @@ exit 0
 """
         release_asset = self.repo / "release-asset.gz"
         release_asset.write_bytes(gzip.compress(fake_lefthook_body, mtime=0))
-        self.assertEqual(
-            FIXTURE_LINUX_X86_64_CHECKSUM,
-            hashlib.sha256(release_asset.read_bytes()).hexdigest(),
-        )
+        fixture_checksum = hashlib.sha256(
+            release_asset.read_bytes()
+        ).hexdigest()
 
         runner_text = self.runner.read_text(encoding="utf-8")
+        self.assertIn(OFFICIAL_LINUX_X86_64_CHECKSUM, runner_text)
         self.runner.write_text(
             runner_text.replace(
-                OFFICIAL_LINUX_X86_64_CHECKSUM,
-                FIXTURE_LINUX_X86_64_CHECKSUM,
+                OFFICIAL_LINUX_X86_64_CHECKSUM, fixture_checksum
             ),
             encoding="utf-8",
         )
