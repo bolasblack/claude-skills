@@ -69,7 +69,10 @@ are each known or explicitly absent, with no repository mutation performed.
 Apply these rules in order; do not score the repository or build a comparison matrix:
 
 1. When a hook manager already owns the repository, recommend preserving it. Migration
-   requires an explicit user decision.
+   requires an explicit user decision. When the Lefthook config's `lefthook` key runs
+   a tracked script that assigns `trusted_release_version=`, the runner an earlier
+   release of this skill copied in, recommend keeping Lefthook and moving its
+   installation to an official channel.
 2. Otherwise recommend **git-hook-pure** when the hooks are best expressed as ordered,
    repository-owned executables, or when the user or repository explicitly requires
    offline/self-contained operation, reviewable vendoring, or minimum manager

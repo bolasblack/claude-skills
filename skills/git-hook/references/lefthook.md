@@ -36,6 +36,11 @@ configs, or only a TOML/JSON config, stop and surface the ownership decision ins
 creating a competing YAML file. When no config exists, follow an observed repository
 convention or use `lefthook.yml` as the fallback.
 
+When the config sets `lefthook: sh ./<path>` and the tracked script at `<path>` assigns
+`trusted_release_version=`, the repository uses the runner an earlier release of this
+skill copied in. Read [lefthook-runner-migration.md](lefthook-runner-migration.md) in
+full and follow it alongside the steps below.
+
 Reconfirm that every existing non-sample hook and every visible `core.hooksPath` value
 was disclosed before the user selected Lefthook. `lefthook install` renames an existing
 non-Lefthook hook to `<hook>.old` and installs its own wrapper without chaining the old
