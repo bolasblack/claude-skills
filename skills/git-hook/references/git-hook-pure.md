@@ -5,12 +5,12 @@ Read this file only after the user selects git-hook-pure.
 ## Fit
 
 git-hook-pure is a small dispatcher for executable, repository-owned handlers under
-`.githooks`. Prefer it when the project wants ordered custom scripts, a readable
-standalone manager committed with the repository, offline hook execution, or a smaller
-runtime dependency and supply-chain surface.
+`.githooks`. Use it only when the project wants ordered custom scripts, or explicitly
+requires a readable standalone manager committed with the repository, offline hook
+execution, or a smaller runtime dependency and supply-chain surface.
 
-Prefer Lefthook when conventional jobs fit a declarative configuration and the project
-already provisions Lefthook through Nix, mise, asdf, or another established tool path.
+Otherwise Lefthook is the default. A project with no channel that can supply Lefthook
+is not a reason to use git-hook-pure; the Lefthook branch asks which channel to add.
 
 ## Project-owned orchestration
 
