@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: State the Situation"
+  short_description: "Name contracts after what is true, never borrow a mechanism"
+policy:
+  allow_implicit_invocation: false

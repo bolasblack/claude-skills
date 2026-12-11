@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Judge by What It Does"
+  short_description: "Establish behavior from the running system, not types or intent"
+policy:
+  allow_implicit_invocation: false

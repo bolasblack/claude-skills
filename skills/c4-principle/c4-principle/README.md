@@ -20,19 +20,24 @@ The principles it loads. Install the ones you want beside it:
 - `c4-principle-fix-root-causes`: fix a fault where it starts, not where it surfaces.
 - `c4-principle-attack-the-premise`: after repeated failed fixes, test the premise they share.
 - `c4-principle-boundary-discipline`: validate at system boundaries, trust the types inside.
+- `c4-principle-branch-on-the-fact-not-a-proxy`: branch on the real fact, not a correlated proxy.
 - `c4-principle-build-the-lever`: build the tool that does or proves non-trivial work.
 - `c4-principle-encode-lessons-in-structure`: turn a recurring lesson into a check, not more text.
 - `c4-principle-experience-first`: choose the user's experience over implementation convenience.
 - `c4-principle-explain-the-number`: find what limits a measured number before trusting it.
+- `c4-principle-judge-by-what-it-does`: establish behavior by observing the running system.
 - `c4-principle-make-operations-idempotent`: converge to the same state however often an operation runs.
 - `c4-principle-migrate-callers-then-delete-legacy-apis`: migrate callers and delete the old API in one wave.
 - `c4-principle-minimize-reader-load`: cut the layers and hidden state a reader must trace.
 - `c4-principle-model-the-domain`: encode the domain in data structures instead of branches.
 - `c4-principle-never-block-on-the-human`: proceed on reversible work; confirm only the irreversible.
+- `c4-principle-one-owner-per-truth`: give each piece of shared state one owner.
+- `c4-principle-pass-facts-not-decisions`: send complete facts and let the owner decide.
 - `c4-principle-prove-it-works`: verify the real artifact before declaring done.
 - `c4-principle-redesign-from-first-principles`: redesign as if a new requirement was there from the start.
 - `c4-principle-separate-before-serializing-shared-state`: give each writer its own state before adding a lock.
 - `c4-principle-sequence-verifiable-units`: work in small units that each end in a checked state.
+- `c4-principle-state-the-situation`: name contracts after what is true.
 - `c4-principle-subtract-before-you-add`: remove complexity first, then build.
 - `c4-principle-test-behavior-not-implementation`: assert what users observe, not the internals.
 - `c4-principle-type-system-discipline`: let the compiler reject impossible states.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Branch on the Fact, Not a Proxy"
+  short_description: "Branch on the real domain fact, not a correlated proxy"
+policy:
+  allow_implicit_invocation: false

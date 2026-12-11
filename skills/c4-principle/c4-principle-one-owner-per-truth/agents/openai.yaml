@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: One Owner per Truth"
+  short_description: "Give each piece of shared state one owner"
+policy:
+  allow_implicit_invocation: false

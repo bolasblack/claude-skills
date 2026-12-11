@@ -1,0 +1,5 @@
+interface:
+  display_name: "C4 Principle: Pass Facts, Not Decisions"
+  short_description: "Send the complete facts; let the owner decide"
+policy:
+  allow_implicit_invocation: false
