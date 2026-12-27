@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27
+
+### Render Mermaid diagrams with the strict security level
+
+- **Changed:** The Mermaid initialization in `HTML-REPORT.md` no longer sets `securityLevel: "loose"`, so the report renders with Mermaid's default, strict. This ports upstream commit `7abba51febbd2ba636a1b9198192ab673f650af2` (mattpocock/skills #1652) and nothing else from upstream.
+- **Why:** The report uses no HTML labels or click handlers, so nothing in it needs the loose level.
+
 ## 2026-12-07
 
 ### Load the deep-modules principle through the router
